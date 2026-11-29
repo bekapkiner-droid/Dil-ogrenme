@@ -9,6 +9,7 @@
     "test": "node test/lesson.test.js"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^7.2.0",
     "@capacitor-community/text-to-speech": "^6.1.0",
     "@capacitor-firebase/authentication": "^7.5.0",
     "@capacitor-firebase/firestore": "^7.5.0",
@@ -16,8 +17,8 @@
     "@capacitor/core": "^7.0.0",
     "@capacitor/haptics": "^7.0.5",
     "@capacitor/local-notifications": "^7.0.0",
-    "firebase": "^11.10.0",
-    "filiz-live": "file:plugins/filiz-live"
+    "filiz-live": "file:plugins/filiz-live",
+    "firebase": "^11.10.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

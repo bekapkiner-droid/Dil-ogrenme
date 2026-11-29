@@ -482,6 +482,19 @@ async function scheduleReminders(){
     if(st.atRisk){const at=st.mid-3*36e5;if(at>Date.now())notes.push({id:3,title:'Serin sıfırlanmak üzere',body:`Seri ${st.n} gün. Bugün bir ders bitirirsen serin sürer.`,schedule:{at:new Date(at),allowWhileIdle:true}})}
     await ln.schedule({notifications:notes});
   }catch(e){}}
+const AD={reward:'__ADMOB_REWARD_ID__'},AD_TEST='ca-app-pub-3940256099942544/5224354917';
+let adReady=false;
+async function watchAd(){
+  const ad=NP('AdMob');if(!ad)return 'Reklamlar yalnızca mobil uygulamada çalışır.';
+  if((S.shield||0)>=2)return 'Kalkanın dolu.';
+  const id=String(AD.reward).startsWith('ca-app-pub-')?AD.reward:AD_TEST;
+  try{
+    if(!adReady){await ad.initialize({});adReady=true}
+    await ad.prepareRewardVideoAd({adId:id,isTesting:id===AD_TEST});
+    const r=await ad.showRewardVideoAd();
+    if(!r)return 'Ödül alınamadı. Reklamı sonuna kadar izlemelisin.';
+    grantShield();return 'Seri kalkanı kazandın.'
+  }catch(e){return 'Reklam şu an gösterilemedi. Yapbozu deneyebilirsin.'}}
 async function toggleNotify(){
   const ln=LN();if(!ln)return 'Bildirimler yalnızca mobil uygulamada çalışır.';
   try{
@@ -524,6 +537,7 @@ function mergeState(a,b){
   for(const [k,v] of Object.entries(n.words||{})){const x=r.words[k];r.words[k]=!x||v.lvl>x.lvl||(v.lvl===x.lvl&&v.due>x.due)?v:x}
   r.min=Object.assign({},o.min);for(const [k,v] of Object.entries(n.min||{}))r.min[k]=Math.max(v,r.min[k]||0);
   r.story=Object.assign({},o.story);for(const [k,v] of Object.entries(n.story||{}))r.story[k]=Math.max(v,r.story[k]||0);
+  r.shield=Math.max(a.shield||0,b.shield||0);r.cover=Object.assign({},a.cover||{},b.cover||{});
   r.custom={};
   for(const l of new Set([...Object.keys(a.custom||{}),...Object.keys(b.custom||{})])){
     const seen=new Set(),out=[];
@@ -563,11 +577,19 @@ const logo='<svg viewBox="0 0 64 70" aria-hidden="true"><ellipse class="s-soil" 
 /* ---------- Ana ekran ---------- */
 function weekMin(){let m=0;for(let i=0;i<7;i++)m+=S.min[dkey(new Date(Date.now()-i*DAY))]||0;return m}
 /* ---------- Seri ---------- */
+function settleShield(){
+  /* Dün hiç ders bitmediyse ve seri vardıysa, bir kalkan harcayıp dünü kurtarır. */
+  if(!S.shield)return;
+  const n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),yy=new Date(y);yy.setDate(yy.getDate()-1);
+  const ok=d=>(S.min[dkey(d)]||0)>0||(S.cover||{})[dkey(d)];
+  if(ok(y)||!ok(yy))return;
+  S.shield--;(S.cover=S.cover||{})[dkey(y)]=1;save()}
+function grantShield(){S.shield=Math.min(2,(S.shield||0)+1);save()}
 function streakInfo(){
   const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const today=(S.min[dkey(d0)]||0)>0;
   let n=0;const c=new Date(d0);if(!today)c.setDate(c.getDate()-1);
-  while((S.min[dkey(c)]||0)>0){n++;c.setDate(c.getDate()-1)}
+  while(true){const k=dkey(c);if((S.min[k]||0)>0)n++;else if(!((S.cover||{})[k]))break;c.setDate(c.getDate()-1)}
   const mid=new Date(d0);mid.setDate(mid.getDate()+1);
   const resetAt=n>0?(today?+mid+864e5:+mid):0;
   return{n,today,atRisk:!today&&n>0,resetAt,mid:+mid}}
@@ -608,6 +630,7 @@ function render(){
 function render0(){
   if(V.view==='lesson')return renderLesson();
   if(V.view==='story')return renderStory();
+  if(V.view==='puzzle')return renderPuzzle();
   if(V.view==='done')return renderDone();
   const wm=weekMin(),pc=Math.min(100,wm/S.goal*100);
   const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*DAY);return `<span class="${S.min[dkey(d)]?'on':''}" title="${dkey(d)}">${['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][d.getDay()]}</span>`}).join('');
@@ -634,6 +657,7 @@ function tab(due){
     <h2 style="margin-top:22px">Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
     <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${L[S.lang].ad} karşılığı" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form>
     <h2 style="margin-top:22px">Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p>
+    <h2 style="margin-top:22px">Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p>
     <h2 style="margin-top:22px">Hatırlatmalar</h2>${LN()?`<p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="row"><button class="btn ${S.notify?'':'ghost'}" data-act="notify">${S.notify?'Hatırlatmalar açık':'Hatırlatmaları aç'}</button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p><div class="row"><button class="btn ${S.streakNotif?'':'ghost'}" data-act="streakn">${S.streakNotif?'Seri bildirimi açık':'Seri bildirimini aç'}</button></div>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p>
     <h2 style="margin-top:22px">İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
     <div class="row"><button class="btn ghost" data-act="bkcopy">Kodu kopyala</button><input type="text" id="bk" placeholder="Kodu buraya yapıştır" aria-label="Yedek kodu"><button class="btn ghost" data-act="bkload">Geri yükle</button></div><p class="muted" id="bkmsg" role="status"></p>`;
@@ -703,7 +727,7 @@ function finish(){
   const mins=Math.max(1,Math.round((Date.now()-V.t0)/60000));
   const k=dkey();S.min[k]=(S.min[k]||0)+mins;save();liveEnd();scheduleReminders();V.view='done';V.res={mins,stat:V.stat};render();streakNotif();}
 function renderDone(){
-  $('#app').innerHTML=`<div class="lesson" style="align-items:center;justify-content:center;text-align:center"><div style="width:120px">${plant(4,false)}</div><h2>${V.res.story!=null?'Sahne bitti: '+V.res.story+' / 6 kibarlık':'Ders tamam'}</h2>${V.res.stat?`<div class="chips" style="justify-content:center"><span class="chip">${V.res.stat.ok} doğru</span>${V.res.stat.no?`<span class="chip warn">${V.res.stat.no} yanlış</span>`:''}${V.res.stat.newW?`<span class="chip">${V.res.stat.newW} yeni tohum</span>`:''}</div>`:''}<p class="muted">Bahçene ${V.res.mins} dakika sulama yazıldı.</p><button class="btn" data-act="home">Bahçeye dön</button></div>`;V.lk=null;V.hk=null;confetti();}
+  $('#app').innerHTML=`<div class="lesson" style="align-items:center;justify-content:center;text-align:center"><div style="width:120px">${plant(4,false)}</div><h2>${V.res.shield?'Seri kalkanı kazandın':V.res.story!=null?'Sahne bitti: '+V.res.story+' / 6 kibarlık':'Ders tamam'}</h2>${V.res.stat?`<div class="chips" style="justify-content:center"><span class="chip">${V.res.stat.ok} doğru</span>${V.res.stat.no?`<span class="chip warn">${V.res.stat.no} yanlış</span>`:''}${V.res.stat.newW?`<span class="chip">${V.res.stat.newW} yeni tohum</span>`:''}</div>`:''}${V.res.shield?`<p class="muted">Bir gün ders bitirmesen bile serin kaybolmaz.</p>`:`<p class="muted">Bahçene ${V.res.mins} dakika sulama yazıldı.</p>`}<button class="btn" data-act="home">Bahçeye dön</button></div>`;V.lk=null;V.hk=null;confetti();}
 function confetti(){
   sfx.done();
   const cols=['#2c9a68','#f0b429','#d4553f','#8fd3e8','#7fe0b0'];
@@ -711,6 +735,33 @@ function confetti(){
     e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];
     e.style.animationDuration=(2+Math.random()*2.2)+'s';e.style.animationDelay=Math.random()*.6+'s';
     document.body.appendChild(e);setTimeout(()=>e.remove(),5200);}}
+
+/* ---------- Kelime yapbozu ---------- */
+function puzzleWord(w){
+  const ch=[...w.t.toLowerCase()];let t=shuffle(ch),k=0;
+  while(t.join('')===ch.join('')&&k++<10)t=shuffle(ch);
+  return t}
+function startPuzzle(){
+  let c=allWords().filter(w=>!/\s/.test(w.t)&&w.t.length>=4&&w.t.length<=9);
+  if(c.length<3)c=allWords().filter(w=>!/\s/.test(w.t));
+  const words=shuffle(c).slice(0,3);
+  if(!words.length)return;
+  V.pz={i:0,words,tiles:puzzleWord(words[0]),built:[],used:[]};V.view='puzzle';render()}
+function puzzleCheck(){
+  const z=V.pz,w=z.words[z.i];
+  if(norm(z.built.join(''))===norm(w.t.replace(/\s+/g,''))){
+    sfx.ok();z.i++;
+    if(z.i>=z.words.length){grantShield();V.res={shield:true};V.view='done';return render()}
+    z.tiles=puzzleWord(z.words[z.i]);z.built=[];z.used=[];return render()}
+  sfx.no();toast('Olmadı, tekrar dene.');z.built=[];z.used=[];render()}
+function renderPuzzle(){
+  const z=V.pz,w=z.words[z.i];
+  $('#app').innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" data-act="home" aria-label="Çık">×</button><div class="bar"><i style="width:${z.i/z.words.length*100}%"></i></div></div>
+  <div class="q"><div class="prompt">Harfleri sırala</div><div class="big">${esc(w.tr)}</div>
+  <div class="row"><button class="say" data-say="${esc(w.t)}" aria-label="Dinle">♪</button><span class="muted">${z.i+1} / ${z.words.length}. kelime</span></div>
+  <div class="tray">${z.built.map((c,i)=>`<button class="tile" data-pu="${i}">${esc(c)}</button>`).join('')}</div>
+  <div class="tiles">${z.tiles.map((c,i)=>z.used.includes(i)?'':`<button class="tile" data-pt="${i}">${esc(c)}</button>`).join('')}</div></div>
+  <div class="act"><button class="btn" data-act="pcheck" ${z.built.length?'':'disabled'}>Kontrol et</button></div></div>`}
 
 /* ---------- Hikaye ---------- */
 function renderStory(){
@@ -726,7 +777,7 @@ function renderStory(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||V.busy)return;
   ripple(b,e);
-  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify)$/.test(d.act));
+  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck)$/.test(d.act));
   if(nav&&!reduce){
     V.busy=true;b.classList.add('press');
     const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext')?null:$('#app');
@@ -741,6 +792,8 @@ function handle(b){
   if(d.tab)sfx.tab();else if(d.say||d.tile!=null||d.un!=null)sfx.tile();
   else if(d.pick==null&&d.act!=='check'&&d.act!=='mute')sfx.click();
   if(d.plant!=null){V.sel=V.sel===d.plant?null:d.plant;const w=allWords().find(x=>x.t===d.plant);if(w&&V.sel)speak(w.t);return render()}
+  if(d.pt!=null&&V.pz){const z=V.pz;z.used.push(+d.pt);z.built.push(z.tiles[+d.pt]);return render()}
+  if(d.pu!=null&&V.pz){const z=V.pz,i=+d.pu,ch=z.built[i];z.built.splice(i,1);const j=z.used.findIndex(u=>z.tiles[u]===ch);if(j>=0)z.used.splice(j,1);return render()}
   if(d.tab){V.tab=d.tab;return render()}
   if(d.say){return speak(d.say)}
   if(d.pick!=null&&q){V.pick=d.pick;return answer(d.pick===(q.k==='tr2t'?q.w.tr:q.w.t),q)}
@@ -760,6 +813,9 @@ function handle(b){
       let m=S.streakNotif?'Seri bildirimi açıldı. Serin yoksa ilk dersten sonra görünür.':'Seri bildirimi kapatıldı.';
       if(S.streakNotif&&!(await ensurePerm())){S.streakNotif=false;save();m='Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.'}
       await streakNotif();render();const e=$('#ntmsg');if(e)e.textContent=m+(S.streakNotif?' Android 14 ve üstünde bildirimi kaydırarak kapatabilirsin.':'')})();return}
+  if(a==='watchad'){watchAd().then(t=>{render();const e=$('#adm');if(e)e.textContent=t});return}
+  if(a==='puzzle'){startPuzzle();return}
+  if(a==='pcheck'){puzzleCheck();return}
   if(a==='notify'){toggleNotify().then(t=>{render();const e=$('#ntmsg');if(e)e.textContent=t});return}
   if(a==='sugyes'&&q){V.sug=null;V.pick=q.w.t;return answer(true,q)}
   if(a==='sugno'){V.sug=null;return render()}
@@ -790,11 +846,12 @@ document.addEventListener('change',e=>{
   if(e.target.id==='goal'){S.goal=+e.target.value;save();render()}
   if(e.target.id==='sn-from'){S.snFrom=+e.target.value;if((S.snTo==null?23:S.snTo)<=S.snFrom)S.snTo=Math.min(24,S.snFrom+1);save();streakNotif();render()}
   if(e.target.id==='sn-to'){S.snTo=+e.target.value;save();streakNotif();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&V.view==='home'){settleShield();render()}});
 document.addEventListener('submit',e=>{
   if(e.target.id==='addf'){e.preventDefault();
     const tr=$('#a-tr').value.trim(),t=$('#a-t').value.trim(),h=$('#a-h').value.trim();if(!tr||!t)return;
     (S.custom[S.lang]=S.custom[S.lang]||[]).push([tr,t,h]);save();render();}});
-loadPack(S.lang);
+settleShield();loadPack(S.lang);
 render();
 scheduleReminders();
 streakNotif();

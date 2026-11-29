@@ -14,8 +14,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm install --no-audit --no-fund
-      - run: npm run build
+      - name: Uygulamayı derle (www)
+        run: npm run build
+        env:
+          ADMOB_REWARD_ID: ${{ vars.ADMOB_REWARD_ID }}
       - run: npx cap add android
+      - name: AdMob uygulama kimliği (yoksa Google test kimliği)
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+        run: |
+          APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
+          f=android/app/src/main/AndroidManifest.xml
+          grep -q com.google.android.gms.ads.APPLICATION_ID $f || sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>\n    </application>#' $f
+          s=android/app/src/main/res/values/strings.xml
+          grep -q admob_app_id $s || sed -i "s#</resources>#    <string name=\"admob_app_id\">$APP_ID</string>\n</resources>#" $s
       - name: Uygulama simgesi ve açılış ekranı
         run: npx capacitor-assets generate --android
       - name: Bildirim izni (Android 13+)

@@ -11,5 +11,5 @@ if (fs.existsSync('audio')) {
   fs.mkdirSync('www/audio', { recursive: true });
   for (const f of fs.readdirSync('audio').filter(f => f.startsWith('pack-'))) fs.copyFileSync('audio/' + f, 'www/audio/' + f);
 }
-fs.writeFileSync('www/index.html', head + src + '</html>');
+fs.writeFileSync('www/index.html', head + src.replace('__ADMOB_REWARD_ID__', process.env.ADMOB_REWARD_ID || '') + '</html>');
 console.log('www/index.html yazıldı', (head.length + src.length) + ' karakter');
