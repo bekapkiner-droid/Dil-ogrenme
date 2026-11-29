@@ -195,7 +195,7 @@ body{padding-block:20px calc(120px + env(safe-area-inset-bottom,0px))}
 .dock-pill{position:relative;flex:1;display:flex;padding:5px;border-radius:99px;min-width:0;
   background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
   box-shadow:inset 0 1px 0 var(--glass-line),0 12px 32px var(--glass-sh)}
-.dock-pill::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:99px;
+.dock-pill::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:99px;
   background:var(--glass-hi);border:1px solid var(--glass-line);box-shadow:0 4px 14px var(--glass-sh);
   transform:translateX(calc(var(--i,0)*100%));transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
 .dk{position:relative;overflow:hidden;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border:0;background:none;border-radius:99px;
@@ -234,6 +234,16 @@ body.inlesson{padding-block:20px calc(12px + env(safe-area-inset-bottom,0px))}
   .blobs i{filter:blur(48px)}
 }
 .sp{stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.stack{display:grid;gap:14px}.setc h2{margin-bottom:8px}
+.srow{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.sw{flex:none;width:52px;height:30px;border-radius:99px;border:1px solid var(--glass-line);background:var(--glass-hi);position:relative;padding:0;overflow:hidden;transition:background .25s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);opacity:.5;transition:transform .25s cubic-bezier(.3,1.4,.5,1),opacity .2s,background .2s}
+.sw.on{background:var(--leaf)}.sw.on i{transform:translateX(22px);background:#fff;opacity:1}
+.gcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.gcs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.gc .gh{flex-direction:column;align-items:flex-start;gap:6px}.gc .btn{width:100%}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px}
+.dk{font-size:.66rem}
 .gh{display:flex;align-items:center;gap:12px}.gh svg{width:64px;height:70px;flex:none}.gh h3{margin:0}
 .gh.big{margin:18px 0 8px}.gh.big svg{width:76px;height:83px}
 </style>
@@ -242,10 +252,11 @@ body.inlesson{padding-block:20px calc(12px + env(safe-area-inset-bottom,0px))}
 <nav class="dock off" id="dock" aria-label="Ana menü">
   <div class="dock-in">
     <div class="dock-pill" role="tablist" style="--i:0">
-      <button class="dk" role="tab" data-tab="yol" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><span>Yol</span></button>
+      <button class="dk" role="tab" data-tab="yol" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><span>Dersler</span></button>
       <button class="dk" role="tab" data-tab="bahce" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></svg><span>Bahçe</span></button>
       <button class="dk" role="tab" data-tab="hikaye" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Hikaye</span></button>
       <button class="dk" role="tab" data-tab="defter" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg><span>Hatalar</span><i class="dk-badge" id="dk-badge" hidden>0</i></button>
+      <button class="dk" role="tab" data-tab="ben" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ayarlar</span></button>
     </div>
     <button class="dock-fab" data-act="quick" aria-label="Devam et"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
@@ -687,12 +698,17 @@ function fmtLeft(ms){
   const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60);
   if(h>=24)return Math.floor(h/24)+' gün '+(h%24)+' sa';
   return h>0?h+' sa '+(m%60)+' dk':m+' dk'}
+function streakLine(){
+  const s=streakInfo();
+  if(!s.n)return '<span class="muted">Bir ders bitirince serin başlar. Can yok, bahçen kaybolmaz.</span>';
+  const left=fmtLeft(s.resetAt-Date.now());
+  return `<span><b>Seri ${s.n} gün</b> <span class="muted">${s.today?'Bugün tamam':'Bugün bir ders bitir'} · sıfırlanmasına ${left}</span></span>`}
 function streakText(){
   const s=streakInfo();
   if(!s.n)return 'Bir ders bitirince serin başlar. Can yok, bahçen kaybolmaz.';
   const left=fmtLeft(s.resetAt-Date.now());
   return s.today?`Seri ${s.n} gün. Bugün tamam. Sıfırlanmasına ${left} var.`:`Seri ${s.n} gün. Bugün çalışmazsan ${left} sonra sıfırlanır.`}
-const TABS=['yol','bahce','hikaye','defter'];
+const TABS=['yol','bahce','hikaye','defter','ben'];
 function renderDock(){
   const d=$('#dock');if(!d)return;
   d.classList.toggle('off',V.view!=='home');
@@ -731,26 +747,24 @@ function render0(){
   const nx=due?{ad:'Susayan bitkiler'}:nextGroup();
   $('#app').innerHTML=`
   <div class="top"><div class="brand">${logo}<div><h1>filiz</h1><div class="muted">Türkçe konuşanlar için dil bahçesi</div></div></div>
-    <label class="muted">Öğrendiğin dil <select id="lang">${Object.keys(L).map(k=>`<option value="${k}" ${k===S.lang?'selected':''}>${L[k].ad}</option>`).join('')}</select></label> <button class="btn ghost" data-act="mute" aria-pressed="${!S.mute}">Ses: ${S.mute?'kapalı':'açık'}</button></div>
+    <label class="muted">Öğrendiğin dil <select id="lang">${Object.keys(L).map(k=>`<option value="${k}" ${k===S.lang?'selected':''}>${L[k].ad}</option>`).join('')}</select></label></div>
   <section class="next"><div><div class="muted">Sıradaki ders</div><h2>${esc(nx.ad)}</h2><div class="muted">${lvlName}, %${Math.round(pctAll)} çiçek açtı</div></div><button class="btn" data-act="quick">Başla</button></section>
   <section class="week"><div class="week-row"><strong>Bu hafta ${wm} / ${S.goal} dakika</strong>
     <label class="muted">Hedef <select id="goal">${[30,60,90,150].map(g=>`<option ${g===S.goal?'selected':''}>${g}</option>`).join('')}</select> dk</label></div>
     <div class="bar"><i style="width:${pc}%"></i></div>
-    <div class="week-row"><div class="days">${days}</div><span class="muted">${streakText()}</span></div></section>
+    <div class="week-row"><div class="days">${days}</div>${streakLine()}</div></section>
   <main class="${fresh?'enter':''}">${tab(due)}</main>`;
 }
 function tab(due){
   const gs=groups();
   if(V.tab==='yol'){
-    return `${due?`<div class="card" style="margin-bottom:14px"><h3>${due} bitki susadı</h3><span class="muted">Kısa bir sulama dersi aralıklı tekrarla bahçeni canlandırır.</span><div><button class="btn alt" data-act="water">Bahçeyi sula</button></div></div>`:''}
-    <div class="grid">${gs.map(g=>{const av=g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100;return `<div class="card"><div class="gh">${spPlant(GSP[g.id],gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${GSP[g.id]?SP[GSP[g.id]].ad+' · '+stageName(GSP[g.id],gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="mini"><i style="width:${av}%"></i></div><div class="chips">${g.w.map(w=>`<span class="chip">${esc(w.t)}</span>`).join('')}</div><div><button class="btn" data-act="lesson" data-g="${g.id}">${av?'Devam':'Başla'}</button></div></div>`}).join('')}</div>
-    <h2 style="margin-top:22px">Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
-    <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${L[S.lang].ad} karşılığı" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form>
-    <h2 style="margin-top:22px">Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p>
-    <h2 style="margin-top:22px">Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p>
-    <h2 style="margin-top:22px">Hatırlatmalar</h2>${LN()?`<p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="row"><button class="btn ${S.notify?'':'ghost'}" data-act="notify">${S.notify?'Hatırlatmalar açık':'Hatırlatmaları aç'}</button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p><div class="row"><button class="btn ${S.streakNotif?'':'ghost'}" data-act="streakn">${S.streakNotif?'Seri bildirimi açık':'Seri bildirimini aç'}</button></div>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p>
-    <h2 style="margin-top:22px">İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
-    <div class="row"><button class="btn ghost" data-act="bkcopy">Kodu kopyala</button><input type="text" id="bk" placeholder="Kodu buraya yapıştır" aria-label="Yedek kodu"><button class="btn ghost" data-act="bkload">Geri yükle</button></div><p class="muted" id="bkmsg" role="status"></p>`;
+    return `${!S.intro?`<div class="card intro"><h3>Nasıl çalışır?</h3><ol class="steps"><li><b>Ders yap.</b> Her ders 3 yeni kelime öğretir.</li><li><b>Bitkilerin büyür.</b> Kelimeyi bildikçe konunun bitkisi tohumdan ağaca ya da çiçeğe döner.</li><li><b>Susayınca sula.</b> Bir süre tekrar etmezsen bitki susar, kısa bir ders yeter.</li><li><b>Seri tutar.</b> Her gün bir ders bitirirsen serin büyür. Kaçırırsan kalkan yardım eder.</li></ol><div><button class="btn" data-act="introok">Anladım</button></div></div>`:''}${due?`<div class="card" style="margin-bottom:14px"><h3>${due} bitki susadı</h3><span class="muted">Kısa bir sulama dersi aralıklı tekrarla bahçeni canlandırır.</span><div><button class="btn alt" data-act="water">Bahçeyi sula</button></div></div>`:''}
+    <div class="grid gcs">${gs.map(g=>{const av=g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100,sp=GSP[g.id],ln=g.w.filter(w=>ws(w).lvl>=1).length;return `<div class="card gc"><div class="gh">${spPlant(sp,gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${sp?SP[sp].ad+' · '+stageName(sp,gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="mini"><i style="width:${av}%"></i></div><div class="muted">${ln} / ${g.w.length} kelime</div><div><button class="btn" data-act="lesson" data-g="${g.id}">${av?'Devam':'Başla'}</button></div></div>`}).join('')}</div>`;
+  }
+  if(V.tab==='ben'){
+    return `<div class="stack"><section class="card setc"><h2>Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p></section><section class="card setc"><h2>Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p></section><section class="card setc"><h2>Hatırlatmalar</h2>${LN()?`<div class="srow"><div><b>Hatırlatmalar</b></div><button class="sw ${S.notify?'on':''}" role="switch" aria-checked="${!!S.notify}" aria-label="Hatırlatmalar" data-act="notify"><i></i></button></div><p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="srow"><div><b>Sabit seri bildirimi</b></div><button class="sw ${S.streakNotif?'on':''}" role="switch" aria-checked="${!!S.streakNotif}" aria-label="Sabit seri bildirimi" data-act="streakn"><i></i></button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p></section><section class="card setc"><h2>Ses</h2><div class="srow"><div><b>Ses efektleri</b><div class="muted">Doğru ve yanlış cevap sesleri</div></div><button class="sw ${S.mute?'':'on'}" role="switch" aria-checked="${!S.mute}" aria-label="Ses efektleri" data-act="mute"><i></i></button></div></section><section class="card setc"><h2>Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
+    <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${L[S.lang].ad} karşılığı" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form></section><section class="card setc"><h2>İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
+    <div class="row"><button class="btn ghost" data-act="bkcopy">Kodu kopyala</button><input type="text" id="bk" placeholder="Kodu buraya yapıştır" aria-label="Yedek kodu"><button class="btn ghost" data-act="bkload">Geri yükle</button></div><p class="muted" id="bkmsg" role="status"></p></section></div>`;
   }
   if(V.tab==='bahce'){
     const n=allWords().filter(w=>ws(w).lvl===4).length;
@@ -804,7 +818,7 @@ function renderLesson(){
   if(q.k==='lbuild'&&!fb&&fresh)setTimeout(()=>speak(q.s.t),250);
   const ans=q.w?(q.k==='tr2t'?q.w.tr:q.w.t):q.s&&q.s.t;
   const foot=fb?`<div class="fb ${fb.ok?'ok':'no'}" role="status" aria-live="polite"><div><b>${fb.ok?'Güzel!':'Sorun değil, sonra tekrar ederiz.'}</b><div>${fb.ok?'':'Doğrusu: '+esc(ans)}${!fb.ok&&q.w&&q.w.h?`<br><span class="muted">Köprü: ${esc(q.w.h)}</span>`:''}</div></div><button class="btn" data-act="next">Devam</button></div>`:'';
-  a.innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" data-act="quit" aria-label="Dersten çık">×</button><div class="bar"><i style="width:${pc}%"></i></div></div><div class="q${fresh?' enter':''}">${body}</div>${foot}${act&&!fb?`<div class="act">${act}</div>`:''}</div>`;
+  a.innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" data-act="quit" aria-label="Dersten çık">×</button><div class="bar"><i style="width:${pc}%"></i></div><span class="muted">${Math.min(V.did+1,V.total)} / ${V.total}</span></div><div class="q${fresh?' enter':''}">${body}</div>${foot}${act&&!fb?`<div class="act">${act}</div>`:''}</div>`;
   const ty=$('#ty');if(ty&&!fb&&!V.sug){ty.focus();ty.setSelectionRange(ty.value.length,ty.value.length)}
 }
 function answer(ok,q){
@@ -867,7 +881,7 @@ function renderStory(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||V.busy)return;
   ripple(b,e);
-  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck)$/.test(d.act));
+  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck|introok)$/.test(d.act));
   if(nav&&!reduce){
     V.busy=true;b.classList.add('press');
     const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext')?null:$('#app');
@@ -903,6 +917,7 @@ function handle(b){
       let m=S.streakNotif?'Seri bildirimi açıldı. Serin yoksa ilk dersten sonra görünür.':'Seri bildirimi kapatıldı.';
       if(S.streakNotif&&!(await ensurePerm())){S.streakNotif=false;save();m='Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.'}
       await streakNotif();render();const e=$('#ntmsg');if(e)e.textContent=m+(S.streakNotif?' Android 14 ve üstünde bildirimi kaydırarak kapatabilirsin.':'')})();return}
+  if(a==='introok'){S.intro=1;save();render();return}
   if(a==='watchad'){watchAd().then(t=>{render();const e=$('#adm');if(e)e.textContent=t});return}
   if(a==='puzzle'){startPuzzle();return}
   if(a==='pcheck'){puzzleCheck();return}

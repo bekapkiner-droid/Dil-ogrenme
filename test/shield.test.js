@@ -22,6 +22,7 @@ const assert=require('assert');
   const lost=await p.evaluate(()=>{const c=S.cover;S.cover={};const n=streakInfo().n;S.cover=c;return n});
   assert.strictEqual(lost,0,'kalkansız seri sıfırlanmalıydı');
   // 3) reklam izle: kalkan +1
+  await p.click('[data-tab=ben]');await p.waitForTimeout(700);
   assert((await p.textContent('main')).includes('Kalkan: 0 / 2'),'kalkan sayacı yok');
   await p.click('[data-act=watchad]');await p.waitForTimeout(800);
   assert.strictEqual(await p.evaluate(()=>S.shield),1,'reklam sonrası kalkan yok');
@@ -42,6 +43,7 @@ const assert=require('assert');
   assert.strictEqual(await p.evaluate(()=>S.shield),2,'yapboz sonrası kalkan 2 olmalı');
   // 5) dolu kalkan: tuşlar kapalı
   await p.click('[data-act=home]');await p.waitForTimeout(900);
+  await p.click('[data-tab=ben]');await p.waitForTimeout(700);
   assert(await p.$('[data-act=watchad][disabled]'),'dolu kalkanda reklam tuşu açık');
   assert.deepStrictEqual(errs,[]);
   console.log('tamam: kalkan kurtarma, reklam, yapboz');

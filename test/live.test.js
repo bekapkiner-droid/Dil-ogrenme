@@ -18,7 +18,7 @@ const assert=require('assert');
   const st=await p.evaluate(()=>streakInfo());
   assert.strictEqual(st.n,3,'seri 3 olmalı');assert(st.atRisk,'bugün çalışılmadı, risk var');
   assert((await p.textContent('.week')).includes('Seri 3 gün'),'seri metni yok');
-  assert((await p.textContent('.week')).includes('sonra sıfırlanır'),'sıfırlanma süresi yok');
+  assert((await p.textContent('.week')).includes('sıfırlanmasına'),'sıfırlanma süresi yok');
   await p.click('.dock-fab');await p.waitForTimeout(900);
   let calls=await p.evaluate(()=>__live);
   const show=calls.filter(c=>c[0]==='show').pop();
@@ -38,7 +38,7 @@ const assert=require('assert');
   calls=await p.evaluate(()=>__live);
   assert(calls.filter(c=>c[0]==='cancel').length>=1,'çıkınca bildirim kalkmadı');
   // ayar: seri bildirimini aç
-  await p.click('[data-tab=yol]');await p.waitForTimeout(700);
+  await p.click('[data-tab=ben]');await p.waitForTimeout(700);
   await p.click('[data-act=streakn]');await p.waitForTimeout(800);
   calls=await p.evaluate(()=>__live);
   const ss=calls.filter(c=>c[0]==='setStreak').pop();

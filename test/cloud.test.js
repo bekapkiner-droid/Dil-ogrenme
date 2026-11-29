@@ -18,6 +18,7 @@ const assert=require('assert');
   });
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));
   await p.waitForTimeout(600);
+  await p.click('[data-tab=ben]');await p.waitForTimeout(700);
   assert((await p.textContent('main')).includes('Google ile giriş yap'),'giriş düğmesi yok');
   await p.click('[data-act=gin]');await p.waitForTimeout(800);
   assert((await p.textContent('main')).includes('Test Kişi'),'kullanıcı gösterilmedi');
