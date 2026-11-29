@@ -244,6 +244,32 @@ body.inlesson{padding-block:20px calc(12px + env(safe-area-inset-bottom,0px))}
 .gc .gh{flex-direction:column;align-items:flex-start;gap:6px}.gc .btn{width:100%}
 .steps{margin:0;padding-left:20px;display:grid;gap:8px}
 .dk{font-size:.66rem}
+/* bitkili ders yolu */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--glass);border:1px solid var(--glass-line);margin-bottom:12px}
+.seg button{border:0;background:none;padding:7px 16px;border-radius:99px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--leaf);color:var(--onleaf)}
+.path{position:relative;width:100%;max-width:420px;margin:6px auto 0}
+.pth{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pth path{fill:none;stroke:var(--glass-line);stroke-width:3.5;stroke-dasharray:1 9;stroke-linecap:round}
+.pth path.on{stroke:var(--leaf);stroke-dasharray:none;stroke-width:5;opacity:.9}
+.pn{position:absolute;transform:translate(-50%,-46px);display:flex;flex-direction:column;align-items:center;gap:6px;width:132px;padding:0;border:0;background:none;color:inherit;text-align:center}
+.pn .disc{position:relative;flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--leaf) calc(var(--p)*1%),rgba(255,255,255,.2) 0);box-shadow:0 10px 24px var(--glass-sh);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.pn .disc::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--glass-hi);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pn .disc>svg{position:relative;width:64px;height:70px;margin-top:4px}
+.pn:active .disc{transform:scale(.94)}
+.pn .pl{display:flex;flex-direction:column;line-height:1.2}.pn .pl b{font-family:var(--display);font-size:.82rem;font-weight:500}.pn .pl small{color:var(--muted);font-size:.72rem}
+.pn.upc .disc>svg{opacity:.78}.pn.upc .pl{opacity:.82}
+.pn.cur .disc{animation:ring 1.8s ease-out infinite}
+.pn .ck{position:absolute;right:-2px;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;border:2px solid var(--bg);z-index:1}
+.pn .ck svg{width:15px;height:15px;fill:none;stroke:var(--onleaf);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pbub{position:absolute;top:-33px;padding:5px 14px;border-radius:99px;background:var(--leaf);color:var(--onleaf);font-weight:700;font-size:.85rem;box-shadow:0 6px 16px var(--glass-sh);animation:bob 1.6s ease-in-out infinite}
+.pbub::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--leaf);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(44,154,104,.55)}100%{box-shadow:0 0 0 18px rgba(44,154,104,0)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes pnrise{from{opacity:0;transform:translate(-50%,-28px) scale(.9)}}
+main.enter .pn{animation:pnrise .6s cubic-bezier(.2,.9,.3,1) backwards}
+main.enter .pn:nth-child(3){animation-delay:.05s}main.enter .pn:nth-child(4){animation-delay:.1s}main.enter .pn:nth-child(5){animation-delay:.15s}main.enter .pn:nth-child(n+6){animation-delay:.2s}
 .gh{display:flex;align-items:center;gap:12px}.gh svg{width:64px;height:70px;flex:none}.gh h3{margin:0}
 .gh.big{margin:18px 0 8px}.gh.big svg{width:76px;height:83px}
 </style>
@@ -717,7 +743,8 @@ function renderDock(){
   const n=mistakes().length,bd=$('#dk-badge');bd.textContent=n;bd.hidden=!n;
 }
 function render(){
-  render0();renderDock();document.body.classList.toggle('inlesson',V.view!=='home');
+  render0();renderDock();
+  if(V.scrollCur&&V.view==='home'&&V.tab==='yol'){V.scrollCur=0;const c=$('.pn.cur');if(c&&+c.dataset.i>2&&!reduce)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'center'}),550)}document.body.classList.toggle('inlesson',V.view!=='home');
   const k=V.view;
   if(k==='home'&&V.ptab!==V.tab){
     const dir=TABS.indexOf(V.tab)>=TABS.indexOf(V.ptab||'yol')?1:-1,had=V.ptab!==undefined;V.ptab=V.tab;if(had)window.scrollTo(0,0);
@@ -755,11 +782,27 @@ function render0(){
     <div class="week-row"><div class="days">${days}</div>${streakLine()}</div></section>
   <main class="${fresh?'enter':''}">${tab(due)}</main>`;
 }
+/* ---------- Bitkili ders yolu ---------- */
+function pathHTML(gs){
+  const W=360,STEP=182,n=gs.length,H=n*STEP+50;
+  const allDone=gs.every(g=>g.w.every(w=>ws(w).lvl>=4));
+  const cid=allDone?null:nextGroup().id,ci=allDone?n:gs.findIndex(g=>g.id===cid);
+  const pts=gs.map((g,i)=>[Math.round(W/2+Math.sin(i*1.1)*78),i*STEP+62]);
+  let segs='';
+  for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],my=Math.round((a[1]+b[1])/2);segs+=`<path d="M${a[0]} ${a[1]}C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}" class="${i<ci?'on':''}"/>`}
+  const nodes=gs.map((g,i)=>{
+    const sp=GSP[g.id],st=gStage(g),av=Math.round(g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100),ln=g.w.filter(w=>ws(w).lvl>=1).length;
+    const state=i<ci?'done':i===ci?'cur':'upc';
+    return `<button class="pn ${state}" data-i="${i}" style="left:${(pts[i][0]/W*100).toFixed(2)}%;top:${(pts[i][1]/H*100).toFixed(2)}%" data-act="lesson" data-g="${g.id}" aria-label="${esc(g.ad)}, ${ln} / ${g.w.length} kelime">
+      ${state==='cur'?'<span class="pbub">Başla</span>':''}
+      <span class="disc" style="--p:${av}">${spPlant(sp,st,false)}${state==='done'?'<i class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>':''}</span>
+      <span class="pl"><b>${esc(g.ad)}</b><small>${sp?SP[sp].ad+' · '+stageName(sp,st):'Kendi bitkilerin'}</small></span></button>`}).join('');
+  return `<div class="path" style="aspect-ratio:${W}/${H}"><svg class="pth" viewBox="0 0 ${W} ${H}" aria-hidden="true">${segs}</svg>${nodes}</div>`}
 function tab(due){
   const gs=groups();
   if(V.tab==='yol'){
     return `${!S.intro?`<div class="card intro"><h3>Nasıl çalışır?</h3><ol class="steps"><li><b>Ders yap.</b> Her ders 3 yeni kelime öğretir.</li><li><b>Bitkilerin büyür.</b> Kelimeyi bildikçe konunun bitkisi tohumdan ağaca ya da çiçeğe döner.</li><li><b>Susayınca sula.</b> Bir süre tekrar etmezsen bitki susar, kısa bir ders yeter.</li><li><b>Seri tutar.</b> Her gün bir ders bitirirsen serin büyür. Kaçırırsan kalkan yardım eder.</li></ol><div><button class="btn" data-act="introok">Anladım</button></div></div>`:''}${due?`<div class="card" style="margin-bottom:14px"><h3>${due} bitki susadı</h3><span class="muted">Kısa bir sulama dersi aralıklı tekrarla bahçeni canlandırır.</span><div><button class="btn alt" data-act="water">Bahçeyi sula</button></div></div>`:''}
-    <div class="grid gcs">${gs.map(g=>{const av=g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100,sp=GSP[g.id],ln=g.w.filter(w=>ws(w).lvl>=1).length;return `<div class="card gc"><div class="gh">${spPlant(sp,gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${sp?SP[sp].ad+' · '+stageName(sp,gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="mini"><i style="width:${av}%"></i></div><div class="muted">${ln} / ${g.w.length} kelime</div><div><button class="btn" data-act="lesson" data-g="${g.id}">${av?'Devam':'Başla'}</button></div></div>`}).join('')}</div>`;
+    <div class="seg" role="group" aria-label="Görünüm"><button class="${(S.vp||'path')==='path'?'on':''}" data-act="vp" data-v="path">Yol</button><button class="${S.vp==='list'?'on':''}" data-act="vp" data-v="list">Liste</button></div>${S.vp==='list'?`<div class="grid gcs">${gs.map(g=>{const av=g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100,sp=GSP[g.id],ln=g.w.filter(w=>ws(w).lvl>=1).length;return `<div class="card gc"><div class="gh">${spPlant(sp,gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${sp?SP[sp].ad+' · '+stageName(sp,gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="mini"><i style="width:${av}%"></i></div><div class="muted">${ln} / ${g.w.length} kelime</div><div><button class="btn" data-act="lesson" data-g="${g.id}">${av?'Devam':'Başla'}</button></div></div>`}).join('')}</div>`:pathHTML(gs)}`;
   }
   if(V.tab==='ben'){
     return `<div class="stack"><section class="card setc"><h2>Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p></section><section class="card setc"><h2>Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p></section><section class="card setc"><h2>Hatırlatmalar</h2>${LN()?`<div class="srow"><div><b>Hatırlatmalar</b></div><button class="sw ${S.notify?'on':''}" role="switch" aria-checked="${!!S.notify}" aria-label="Hatırlatmalar" data-act="notify"><i></i></button></div><p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="srow"><div><b>Sabit seri bildirimi</b></div><button class="sw ${S.streakNotif?'on':''}" role="switch" aria-checked="${!!S.streakNotif}" aria-label="Sabit seri bildirimi" data-act="streakn"><i></i></button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p></section><section class="card setc"><h2>Ses</h2><div class="srow"><div><b>Ses efektleri</b><div class="muted">Doğru ve yanlış cevap sesleri</div></div><button class="sw ${S.mute?'':'on'}" role="switch" aria-checked="${!S.mute}" aria-label="Ses efektleri" data-act="mute"><i></i></button></div></section><section class="card setc"><h2>Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
@@ -881,7 +924,7 @@ function renderStory(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||V.busy)return;
   ripple(b,e);
-  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck|introok)$/.test(d.act));
+  const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck|introok|vp)$/.test(d.act));
   if(nav&&!reduce){
     V.busy=true;b.classList.add('press');
     const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext')?null:$('#app');
@@ -898,7 +941,7 @@ function handle(b){
   if(d.plant!=null){V.sel=V.sel===d.plant?null:d.plant;const w=allWords().find(x=>x.t===d.plant);if(w&&V.sel)speak(w.t);return render()}
   if(d.pt!=null&&V.pz){const z=V.pz;z.used.push(+d.pt);z.built.push(z.tiles[+d.pt]);return render()}
   if(d.pu!=null&&V.pz){const z=V.pz,i=+d.pu,ch=z.built[i];z.built.splice(i,1);const j=z.used.findIndex(u=>z.tiles[u]===ch);if(j>=0)z.used.splice(j,1);return render()}
-  if(d.tab){V.tab=d.tab;return render()}
+  if(d.tab){V.tab=d.tab;if(d.tab==='yol')V.scrollCur=1;return render()}
   if(d.say){return speak(d.say)}
   if(d.pick!=null&&q){V.pick=d.pick;return answer(d.pick===(q.k==='tr2t'?q.w.tr:q.w.t),q)}
   if(d.tile!=null&&q){V.usedIdx=V.usedIdx||[];V.usedIdx.push(+d.tile);V.built.push(q.tiles[+d.tile]);return render()}
@@ -917,6 +960,7 @@ function handle(b){
       let m=S.streakNotif?'Seri bildirimi açıldı. Serin yoksa ilk dersten sonra görünür.':'Seri bildirimi kapatıldı.';
       if(S.streakNotif&&!(await ensurePerm())){S.streakNotif=false;save();m='Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.'}
       await streakNotif();render();const e=$('#ntmsg');if(e)e.textContent=m+(S.streakNotif?' Android 14 ve üstünde bildirimi kaydırarak kapatabilirsin.':'')})();return}
+  if(a==='vp'){S.vp=d.v;save();render();return}
   if(a==='introok'){S.intro=1;save();render();return}
   if(a==='watchad'){watchAd().then(t=>{render();const e=$('#adm');if(e)e.textContent=t});return}
   if(a==='puzzle'){startPuzzle();return}
