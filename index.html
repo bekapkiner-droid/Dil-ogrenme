@@ -198,7 +198,10 @@ body{padding-block:20px calc(120px + env(safe-area-inset-bottom,0px))}
 .dock-pill{isolation:isolate}
 .lens{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:99px;pointer-events:none;z-index:0;will-change:transform,width;
   background:var(--glass-hi);border:1px solid var(--glass-line);box-shadow:0 4px 14px var(--glass-sh);
-  transition:background .22s,box-shadow .22s,border-color .22s}
+  transition:background .22s,box-shadow .22s,border-color .22s,top .18s,bottom .18s}
+.lens.held{top:2px;bottom:2px}
+.dock-pill{touch-action:none}
+.dk.under{color:var(--leaf-d)}.dk.under svg{transform:translateY(-1px) scale(1.12)}
 .lens.moving{z-index:2;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.75);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -7px 12px rgba(255,255,255,.2),0 10px 22px var(--glass-sh);
   -webkit-backdrop-filter:blur(.6px) saturate(1.5);backdrop-filter:blur(.6px) saturate(1.5)}
@@ -762,17 +765,56 @@ function lensFilter(){
   f.innerHTML=`<feImage href="${lensMap()}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
     +ch('R',.28,'1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')+ch('G',.31,'0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')+ch('B',.34,'0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')
     +'<feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/>'}
+function lensNearest(){
+  const tabs=document.querySelectorAll('#dock .dk'),c=LENS.x+LENS.tw/2;let best=0,bd=1e9;
+  tabs.forEach((t,i)=>{const d=Math.abs(c-(t.offsetLeft+t.offsetWidth/2));if(d<bd){bd=d;best=i}});
+  return best}
+function lensDrag(pill){
+  const D={id:null,on:false,sx:0,off:0,onLens:false,lt:0,under:-1,timer:0};
+  const tabs=()=>pill.querySelectorAll('.dk');
+  const mark=i=>{if(i===D.under)return;D.under=i;tabs().forEach((t,k)=>t.classList.toggle('under',k===i&&i!==LENS.idx));hap('tap')};
+  pill.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const tab=e.target.closest&&e.target.closest('.dk');if(!tab)return;
+    D.id=e.pointerId;D.sx=e.clientX;D.on=false;D.under=-1;D.lt=e.timeStamp;
+    D.onLens=tab===tabs()[LENS.idx];
+    D.off=D.onLens?(LENS.x+LENS.tw/2)-(e.clientX-pill.getBoundingClientRect().left):0;
+    if(D.onLens&&!reduce){LENS.held=true;if(LENS.raf){cancelAnimationFrame(LENS.raf);LENS.raf=0;LENS.t0=0}lensApply(true)}});
+  pill.addEventListener('pointermove',e=>{
+    if(e.pointerId!==D.id)return;
+    const r=pill.getBoundingClientRect();
+    if(!D.on){
+      if(Math.abs(e.clientX-D.sx)<4)return;
+      D.on=true;try{pill.setPointerCapture(e.pointerId)}catch(x){}
+      LENS.held=true;if(LENS.raf){cancelAnimationFrame(LENS.raf);LENS.raf=0;LENS.t0=0}}
+    const ts=tabs(),first=ts[0],last=ts[ts.length-1];
+    const min=first.offsetLeft,max=last.offsetLeft+last.offsetWidth-LENS.tw;
+    const nx=Math.min(max,Math.max(min,e.clientX-r.left-LENS.tw/2+D.off));
+    const dt=Math.max(1,e.timeStamp-D.lt);LENS.v=(nx-LENS.x)/dt*1000;LENS.x=nx;D.lt=e.timeStamp;
+    clearTimeout(D.timer);D.timer=setTimeout(()=>{LENS.v=0;lensApply(false)},70);
+    lensApply(false);mark(lensNearest())});
+  const end=e=>{
+    if(e.pointerId!==D.id)return;
+    const was=D.on;D.id=null;D.on=false;LENS.held=false;clearTimeout(D.timer);
+    tabs().forEach(t=>t.classList.remove('under'));D.under=-1;
+    if(!was){lensApply(true);return}
+    const idx=lensNearest();
+    if(idx===LENS.idx){moveLens(idx)}else{tabs()[idx].click()}
+    LENS.suppress=true;setTimeout(()=>{LENS.suppress=false},120)};
+  pill.addEventListener('pointerup',end);pill.addEventListener('pointercancel',end)}
 function initLens(){
   const pill=document.querySelector('.dock-pill');if(!pill||LENS.el)return;
   const el=document.createElement('span');el.className='lens';el.setAttribute('aria-hidden','true');pill.insertBefore(el,pill.firstChild);LENS.el=el;
   if(CHROMIUM&&!reduce){try{lensFilter();$('#dock').classList.add('gl')}catch(e){}}
+  lensDrag(pill);
   addEventListener('resize',()=>moveLens(LENS.idx,true))}
 function lensApply(settled){
-  const L=LENS,sp=Math.abs(L.v),stretch=settled?0:Math.min(28,sp*.05);
-  L.el.style.width=(L.tw+stretch)+'px';
-  L.el.style.transform='translate3d('+(L.x-stretch/2)+'px,0,0)';
-  const mv=!settled&&(sp>80||Math.abs(L.x-L.tx)>8);
-  if(mv!==L.moving){L.moving=mv;L.el.classList.toggle('moving',mv)}}
+  const L=LENS,sp=Math.abs(L.v),stretch=settled&&!L.held?0:Math.min(28,sp*.05),grow=L.held?10:0;
+  L.el.style.width=(L.tw+stretch+grow)+'px';
+  L.el.style.transform='translate3d('+(L.x-stretch/2-grow/2)+'px,0,0)';
+  const mv=!!L.held||(!settled&&(sp>80||Math.abs(L.x-L.tx)>8));
+  if(mv!==L.moving){L.moving=mv;L.el.classList.toggle('moving',mv)}
+  L.el.classList.toggle('held',!!L.held)}
 function lensTick(ts){
   const L=LENS;if(!L.t0)L.t0=ts;
   const dt=Math.min(.032,(ts-L.t0)/1000);L.t0=ts;
@@ -975,6 +1017,7 @@ function renderStory(){
 
 /* ---------- Olaylar ---------- */
 document.addEventListener('click',e=>{
+  if(LENS.suppress)return;
   const b=e.target.closest('button');if(!b||b.disabled||V.busy)return;
   ripple(b,e);
   const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck|introok|vp)$/.test(d.act));
