@@ -10,7 +10,7 @@ const assert=require('assert');
   await p.addInitScript(()=>{localStorage.setItem('filiz2',JSON.stringify({lang:'en',intro:1,goal:60,words:{},custom:{},min:{},story:{},ts:1}))});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));await p.waitForTimeout(900);
   const centers=()=>p.evaluate(()=>[...document.querySelectorAll('#dock .dk')].map(t=>{const r=t.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}}));
-  const lens=()=>p.evaluate(()=>{const l=document.querySelector('.lens'),r=l.getBoundingClientRect();return{cx:r.x+r.width/2,held:l.classList.contains('held'),moving:l.classList.contains('moving')}});
+  const lens=()=>p.evaluate(()=>{const l=document.querySelector('.dock-pill .lens'),r=l.getBoundingClientRect();return{cx:r.x+r.width/2,held:l.classList.contains('held'),moving:l.classList.contains('moving')}});
   const tabNow=()=>p.evaluate(()=>V.tab);
 
   // 1) fare: seçili sekmeye basılı tut, 4. sekmeye kaydır, bırak
