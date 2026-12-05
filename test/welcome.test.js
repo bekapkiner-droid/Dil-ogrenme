@@ -21,8 +21,17 @@ const assert=require('assert');
   await p.click('.lo:nth-child(2)');await p.waitForTimeout(500);
   assert.strictEqual(await p.evaluate(()=>S.lang),'es','menüden dil değişmedi');
   assert(!(await p.isVisible('.lmenu')),'seçince menü kapanmalı');
-  await p.click('.lbtn');await p.waitForTimeout(300);await p.mouse.click(200,600);await p.waitForTimeout(400);
+  await p.click('.lbtn');await p.waitForTimeout(300);await p.mouse.click(330,60);await p.waitForTimeout(400);
   assert(!(await p.isVisible('.lmenu')),'dışarı tıklayınca kapanmalı');
+  // hedef menüsü
+  await p.click('[aria-label="Haftalık hedef"]');await p.waitForTimeout(400);
+  const m=await p.evaluate(()=>{const r=document.querySelector('.goalp .lmenu').getBoundingClientRect();return{l:r.left,r:r.right}});
+  assert(m.l>=0&&m.r<=390,'hedef menüsü ekran dışına taşıyor: '+JSON.stringify(m));
+  await p.click('.goalp .lo:nth-child(3)');await p.waitForTimeout(500);
+  assert.strictEqual(await p.evaluate(()=>S.goal),90,'hedef değişmedi');
+  await p.click('.lbtn');await p.waitForTimeout(400);
+  const l=await p.evaluate(()=>{const r=document.querySelector('.top .lmenu').getBoundingClientRect();return r.left});
+  assert(l>=0,'dil menüsü sola taşıyor: '+l);
   assert.deepStrictEqual(errs,[]);
   console.log('tamam: karşılama, dil seçimi, açılır menü');
   await b.close();
