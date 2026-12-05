@@ -33,12 +33,12 @@ const assert=require('assert');
   await p.evaluate(()=>{V.view='home';render()});await wait();
 
   // 2) bahçe: bitkiye dokun, panel açılsın
-  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(700);await p.click('[data-tab=bahce]');await wait();await wait();
+  await p.click('[data-tab=bahce]');await wait();await wait();
   await p.click('.plant');await wait();
   assert(await p.$('.detail'),'bitki paneli yok');
 
   // 3) hikaye: 2. sahne
-  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(700);await p.click('[data-tab=hikaye]');await wait();await wait();
+  await p.click('[data-tab=hikaye]');await wait();await wait();
   const cards=await p.$$('[data-act=story]');assert.strictEqual(cards.length,4);
   await cards[1].click();
   for(let i=0;i<3;i++){await wait();await wait();await p.click('[data-ch="0"]');await wait();await p.click('[data-act=snext],[data-act=sdone]')}
