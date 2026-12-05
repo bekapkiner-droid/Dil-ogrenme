@@ -16,6 +16,7 @@ const assert=require('assert');
       LocalNotifications:{cancel:async()=>{},schedule:async()=>{},requestPermissions:async()=>({display:'granted'})}}};
     localStorage.setItem('filiz2',JSON.stringify({lang:'en',goal:60,words:{'en:hello':{lvl:1,due:5,wrong:2}},custom:{},min:{},story:{},ts:5}));
   });
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));
   await p.waitForTimeout(600);
   await p.click('[data-tab=ben]');await p.waitForTimeout(700);

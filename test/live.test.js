@@ -13,6 +13,7 @@ const assert=require('assert');
     const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
     localStorage.setItem('filiz2',JSON.stringify({lang:'en',goal:60,notify:true,words:{},custom:{},story:{},min:{[d(1)]:5,[d(2)]:3,[d(3)]:2},ts:1}));
   });
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));
   await p.waitForTimeout(600);
   const st=await p.evaluate(()=>streakInfo());

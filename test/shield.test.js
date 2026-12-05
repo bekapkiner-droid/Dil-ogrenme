@@ -14,6 +14,7 @@ const assert=require('assert');
     // dün yok, evvelsi gün ve ondan önceki gün var; 1 kalkan
     localStorage.setItem('filiz2',JSON.stringify({lang:'en',goal:60,words:{},custom:{},story:{},shield:1,min:{[d(2)]:5,[d(3)]:3},ts:1}));
   });
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));await p.waitForTimeout(700);
   // 1) açılışta kalkan dünü kurtarmalı
   let st=await p.evaluate(()=>({n:streakInfo().n,shield:S.shield,covered:Object.keys(S.cover||{}).length}));

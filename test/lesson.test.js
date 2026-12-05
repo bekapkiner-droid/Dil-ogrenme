@@ -5,6 +5,7 @@ const assert=require('assert');
 (async()=>{
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:480,height:860}});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../index.html'));
   const wait=()=>p.waitForTimeout(260);
 

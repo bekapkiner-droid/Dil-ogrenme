@@ -10,6 +10,7 @@ const assert=require('assert');
       TextToSpeech:{isLanguageSupported:async()=>({supported:false}),speak:async()=>{throw new Error('x')}},
       LocalNotifications:{cancel:async()=>{},schedule:async()=>{},requestPermissions:async()=>({display:'granted'})}}};
   });
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));
   await p.waitForTimeout(500);
   await p.click('[data-tab=bahce]');await p.waitForTimeout(700);

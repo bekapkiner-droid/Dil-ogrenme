@@ -5,6 +5,7 @@ const assert=require('assert');
 (async()=>{
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));await p.waitForTimeout(700);
   assert.strictEqual((await p.$$('.pn')).length,16,'16 durak olmalı');
   assert.strictEqual(await p.evaluate(()=>document.querySelector('.pn.cur').dataset.i),'0','ilk durak sırada olmalı');

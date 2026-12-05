@@ -12,6 +12,7 @@ const assert=require('assert');
       requestPermissions:async()=>({display:'granted'}),
       schedule:async a=>{__calls.push(['schedule',a])}}}};
   });
+  await p.addInitScript(()=>{try{const r=JSON.parse(localStorage.getItem('filiz2')||'{}');r.intro=1;localStorage.setItem('filiz2',JSON.stringify(r))}catch(e){}});
   await p.goto('file://'+path.resolve(__dirname,'../www/index.html'));
   await p.waitForTimeout(600);
   assert(await p.$('#dock'),'alt menü yok');
