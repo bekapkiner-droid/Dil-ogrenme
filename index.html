@@ -134,11 +134,11 @@ html,body{min-height:100%}
 .days span{background:var(--glass);border:1px solid var(--glass-line)}.days span.on{background:var(--leaf);color:var(--onleaf);animation:pop .5s backwards}
 .chip{background:var(--glass-hi);border:1px solid var(--glass-line);color:var(--ink)}.chip.warn{background:var(--sun-soft)}
 /* hareket */
-main.enter .card,main.enter .plant,main.enter .chip,main.enter h3,main.enter form,main.enter .empty{animation:rise .6s cubic-bezier(.2,.9,.3,1) backwards}
-main.enter .card:nth-child(2),main.enter .plant:nth-child(2){animation-delay:.06s}
-main.enter .card:nth-child(3),main.enter .plant:nth-child(3){animation-delay:.12s}
-main.enter .card:nth-child(4),main.enter .plant:nth-child(4){animation-delay:.18s}
-main.enter .card:nth-child(n+5),main.enter .plant:nth-child(n+5){animation-delay:.24s}
+main.enter .card,main.enter .plant,main.enter .chip,main.enter h3,main.enter form,main.enter .empty{animation:rise .36s cubic-bezier(.2,.9,.3,1) backwards}
+main.enter .card:nth-child(2),main.enter .plant:nth-child(2){animation-delay:.03s}
+main.enter .card:nth-child(3),main.enter .plant:nth-child(3){animation-delay:.06s}
+main.enter .card:nth-child(4),main.enter .plant:nth-child(4){animation-delay:.09s}
+main.enter .card:nth-child(n+5),main.enter .plant:nth-child(n+5){animation-delay:.12s}
 .q.enter>*{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
 .q.enter>*:nth-child(2){animation-delay:.07s}.q.enter>*:nth-child(3){animation-delay:.14s}.q.enter>*:nth-child(4){animation-delay:.2s}
 .fb{animation:slideup .4s cubic-bezier(.2,1.2,.4,1)}
@@ -350,8 +350,8 @@ body.inlesson{padding-block:20px calc(12px + env(safe-area-inset-bottom,0px))}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(44,154,104,.55)}100%{box-shadow:0 0 0 18px rgba(44,154,104,0)}}
 @keyframes bob{50%{transform:translateY(-4px)}}
 @keyframes pnrise{from{opacity:0;transform:translate(-50%,-28px) scale(.9)}}
-main.enter .pn{animation:pnrise .6s cubic-bezier(.2,.9,.3,1) backwards}
-main.enter .pn:nth-child(3){animation-delay:.05s}main.enter .pn:nth-child(4){animation-delay:.1s}main.enter .pn:nth-child(5){animation-delay:.15s}main.enter .pn:nth-child(n+6){animation-delay:.2s}
+main.enter .pn{animation:pnrise .4s cubic-bezier(.2,.9,.3,1) backwards}
+main.enter .pn:nth-child(3){animation-delay:.03s}main.enter .pn:nth-child(4){animation-delay:.06s}main.enter .pn:nth-child(5){animation-delay:.09s}main.enter .pn:nth-child(n+6){animation-delay:.12s}
 .gh{display:flex;align-items:center;gap:12px}.gh svg{width:64px;height:70px;flex:none}.gh h3{margin:0}
 .gh.big{margin:18px 0 8px}.gh.big svg{width:76px;height:83px}
 </style>
@@ -967,14 +967,14 @@ function render(){
   const k=V.view;
   if(k==='home'&&V.ptab!==V.tab){
     const dir=TABS.indexOf(V.tab)>=TABS.indexOf(V.ptab||'yol')?1:-1,had=V.ptab!==undefined;V.ptab=V.tab;if(had)window.scrollTo(0,0);
-    const m=$('main');if(had&&m&&m.animate)m.animate(reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*60}px)`,filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:450,easing:'cubic-bezier(.2,.9,.3,1)'});
+    const m=$('main');if(had&&m&&m.animate)m.animate(reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)'});
   }
   if(V.pv!==k){
     const first=V.pv===undefined;V.pv=k;window.scrollTo(0,0);
     if(!first&&$('#app').animate){
       $('#app').animate(reduce?[{opacity:0},{opacity:1}]
-        :[{opacity:0,transform:`translateX(${k==='home'?-90:90}px)`,filter:'blur(12px)'},{opacity:1,transform:'none',filter:'blur(0)'}],
-        {duration:reduce?300:650,easing:'cubic-bezier(.2,1.1,.3,1)'});
+        :[{opacity:0,transform:`translateX(${k==='home'?-60:60}px)`},{opacity:1,transform:'none'}],
+        {duration:reduce?200:380,easing:'cubic-bezier(.2,1.1,.3,1)'});
       if(!reduce){const w=document.createElement('div');w.className='wipe';document.body.appendChild(w);
         w.animate([{transform:'translateX(-110%)'},{transform:'translateX(110%)'}],{duration:700,easing:'ease-in-out'}).onfinish=()=>w.remove();}
     }
@@ -1160,8 +1160,8 @@ document.addEventListener('click',e=>{
   if(nav&&!reduce){
     V.busy=true;b.classList.add('press');
     const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext')?null:$('#app');
-    const ex=tgt&&tgt.animate?tgt.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`translateX(${d.tab?-36:-60}px)`,filter:'blur(6px)'}],{duration:200,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}):null;
-    setTimeout(()=>{V.busy=false;if(ex)ex.cancel();handle(b)},ex?200:140);
+    const ex=tgt&&tgt.animate?tgt.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${d.tab?-24:-40}px)`}],{duration:110,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}):null;
+    setTimeout(()=>{V.busy=false;if(ex)ex.cancel();handle(b)},ex?110:90);
   }else handle(b);
 });
 const msg=t=>{const e=$('#bkmsg');if(e)e.textContent=t};
@@ -1192,7 +1192,7 @@ function handle(b){
       let m=S.streakNotif?'Seri bildirimi açıldı. Serin yoksa ilk dersten sonra görünür.':'Seri bildirimi kapatıldı.';
       if(S.streakNotif&&!(await ensurePerm())){S.streakNotif=false;save();m='Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.'}
       await streakNotif();render();const e=$('#ntmsg');if(e)e.textContent=m+(S.streakNotif?' Android 14 ve üstünde bildirimi kaydırarak kapatabilirsin.':'')})();return}
-  if(a==='langmenu'){const w=b.closest('.lang');w.classList.toggle('open');b.setAttribute('aria-expanded',w.classList.contains('open'));return}
+  if(a==='langmenu'){const w=b.closest('.lang');w.classList.toggle('open');if(w.classList.contains('open')){const m=w.querySelector('.lmenu');w.classList.remove('r');if(w.getBoundingClientRect().left+m.offsetWidth>innerWidth-8)w.classList.add('r')}b.setAttribute('aria-expanded',w.classList.contains('open'));return}
   if(a==='lang'){const ch=S.lang!==d.l;S.lang=d.l;save();if(ch)loadPack(S.lang);render();return}
   if(a==='goal'){S.goal=+d.g;save();render();return}
   if(a==='vp'){S.vp=d.v;save();render();return}
