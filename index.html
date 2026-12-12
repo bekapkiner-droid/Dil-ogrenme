@@ -240,6 +240,8 @@ body{padding-block:20px calc(120px + env(safe-area-inset-bottom,0px))}
 .wl-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .wl-c{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 7px;border-radius:99px;border:1.5px solid var(--glass-line);background:var(--glass);color:var(--ink);font-weight:600;transition:background .25s,border-color .25s,transform .3s cubic-bezier(.22,1,.36,1)}
 .wl-c.on{background:var(--leaf-soft);border-color:var(--leaf)}
+.wl-acc{width:100%}.wl-m{text-align:center;margin:0}
+.err{color:var(--bad)}
 .wl-go{width:100%;padding:16px;font-size:1.05rem;animation:wlup .6s .85s both}
 @keyframes wlup{from{opacity:0;transform:translateY(10px)}}
 @keyframes wlpop{from{opacity:0;transform:scale(.92)}}
@@ -724,23 +726,34 @@ function mergeState(a,b){
     for(const w of [...((a.custom||{})[l]||[]),...((b.custom||{})[l]||[])]){if(!seen.has(w[1])){seen.add(w[1]);out.push(w)}}
     r.custom[l]=out}
   return r}
+const SYNC={ts:0,err:'',n:0};
+function syncErr(e){
+  const m=String((e&&e.message)||e);
+  if(/permission|denied|insufficient/i.test(m))return 'Firestore izin vermedi. Firebase konsolunda Firestore veritabanının oluşturulduğundan ve kuralların yayınlandığından emin ol.';
+  if(/not.?found|database.*exist|NOT_FOUND/i.test(m))return 'Firestore veritabanı bulunamadı. Firebase konsolunda Firestore Database oluşturulmalı.';
+  if(/unavailable|network|offline|timeout/i.test(m))return 'İnternete ulaşılamadı. Bağlantı gelince tekrar denenecek.';
+  return m.slice(0,140)}
 async function cloudPush(){
   const fs=NP('FirebaseFirestore');if(!fs||!USER)return;
-  await fs.setDocument({reference:'users/'+USER.uid,data:{state:JSON.stringify(S),ts:S.ts||Date.now()}})}
+  try{await fs.setDocument({reference:'users/'+USER.uid,data:{state:JSON.stringify(S),ts:S.ts||Date.now()}});SYNC.ts=Date.now();SYNC.err=''}
+  catch(e){SYNC.err=syncErr(e);throw e}}
 async function cloudPull(){
   const fs=NP('FirebaseFirestore');if(!fs||!USER)return;
-  const r=await fs.getDocument({reference:'users/'+USER.uid});
-  const d=r&&r.snapshot&&r.snapshot.data;
-  if(d&&d.state)S=mergeState(S,JSON.parse(d.state));
-  S.ts=Date.now();try{localStorage.setItem('filiz2',JSON.stringify(S))}catch(e){}
+  try{
+    const r=await fs.getDocument({reference:'users/'+USER.uid});
+    const d=r&&r.snapshot&&r.snapshot.data;
+    if(d&&d.state){S=mergeState(S,JSON.parse(d.state));SYNC.n=Object.keys(S.words||{}).length}
+    S.ts=Date.now();try{localStorage.setItem('filiz2',JSON.stringify(S))}catch(e){}
+  }catch(e){SYNC.err=syncErr(e);throw e}
   await cloudPush()}
-function queuePush(){if(!USER)return;clearTimeout(pushT);pushT=setTimeout(()=>{cloudPush().catch(()=>{})},2500)}
+function queuePush(){if(!USER)return;clearTimeout(pushT);pushT=setTimeout(()=>{cloudPush().catch(()=>{})},1200)}
+function syncLine(){return SYNC.err?`<span class="err">Eşitleme sorunu: ${esc(SYNC.err)}</span>`:SYNC.ts?`Son eşitleme: ${new Date(SYNC.ts).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:'Henüz eşitlenmedi.'}
 async function cloudInit(){
   const au=NP('FirebaseAuthentication');if(!au)return;
   try{const r=await au.getCurrentUser();if(r&&r.user){USER=r.user;await cloudPull();render()}}catch(e){}}
 async function googleIn(){
   const au=NP('FirebaseAuthentication');if(!au)return 'Giriş yalnızca mobil uygulamada çalışır.';
-  try{let r;try{r=await au.signInWithGoogle()}catch(e1){if(/no credential/i.test(String((e1&&e1.message)||e1)))r=await au.signInWithGoogle({useCredentialManager:false});else throw e1}USER=r.user;await cloudPull();scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi.'}
+  try{let r;try{r=await au.signInWithGoogle()}catch(e1){if(/no credential/i.test(String((e1&&e1.message)||e1)))r=await au.signInWithGoogle({useCredentialManager:false});else throw e1}USER=r.user;try{await cloudPull()}catch(e2){return 'Giriş yapıldı ama eşitlenemedi: '+SYNC.err}scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi ('+SYNC.n+' kelime).'}
   catch(e){const m=String((e&&e.message)||e);return /cancel/i.test(m)?'Giriş iptal edildi.':'Giriş yapılamadı: '+m.slice(0,140)}}
 async function googleOut(){const au=NP('FirebaseAuthentication');try{await au.signOut()}catch(e){}USER=null;return 'Çıkış yapıldı. İlerleme bu telefonda kalır.'}
 
@@ -1045,7 +1058,7 @@ function welcomeHTML(){
   return `<section class="welcome"><div class="wl-hero"><div class="wl-plant">${logo}</div><h1>filiz</h1><p>Kelimelerin bahçende büyür.</p></div>
   <div class="wl-feats">${f.map((x,i)=>`<div class="wl-f" style="--i:${i}"><span class="wl-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x[0]}"/></svg></span><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>
   <div class="wl-lang"><div class="wl-q">Hangi dili öğrenmek istersin?</div><div class="wl-chips">${Object.keys(L).map(k=>`<button class="wl-c${k===S.lang?' on':''}" data-act="lang" data-l="${k}" aria-pressed="${k===S.lang}"><span class="lb">${k.toUpperCase()}</span>${L[k].ad}</button>`).join('')}</div></div>
-  <button class="btn wl-go" data-act="introok">Bahçeye başla</button></section>`}
+  <button class="btn wl-go" data-act="introok">Bahçeye başla</button>${NP('FirebaseAuthentication')&&!USER?`<button class="btn ghost wl-acc" data-act="gin">Önceki ilerlemem var: Google ile giriş yap</button><p class="muted wl-m" id="gmsg" role="status"></p>`:''}</section>`}
 function render0(){
   if(V.view==='lesson')return renderLesson();
   if(V.view==='story')return renderStory();
@@ -1093,7 +1106,7 @@ function tab(due){
     <div class="seg" role="group" aria-label="Görünüm"><button class="${(S.vp||'path')==='path'?'on':''}" data-act="vp" data-v="path">Yol</button><button class="${S.vp==='list'?'on':''}" data-act="vp" data-v="list">Liste</button></div>${S.vp==='list'?`<div class="grid gcs">${gs.map(g=>{const av=g.w.reduce((a,w)=>a+ws(w).lvl,0)/(g.w.length*4)*100,sp=GSP[g.id],ln=g.w.filter(w=>ws(w).lvl>=1).length;return `<div class="card gc"><div class="gh">${spPlant(sp,gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${sp?SP[sp].ad+' · '+stageName(sp,gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="mini"><i style="width:${av}%"></i></div><div class="muted">${ln} / ${g.w.length} kelime</div><div><button class="btn" data-act="lesson" data-g="${g.id}">${av?'Devam':'Başla'}</button></div></div>`}).join('')}</div>`:pathHTML(gs)}`;
   }
   if(V.tab==='ben'){
-    return `<div class="stack"><section class="card setc"><h2>Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p></section><section class="card setc"><h2>Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p></section><section class="card setc"><h2>Hatırlatmalar</h2>${LN()?`<div class="srow"><div><b>Hatırlatmalar</b></div><button class="sw ${S.notify?'on':''}" role="switch" aria-checked="${!!S.notify}" aria-label="Hatırlatmalar" data-act="notify"><i></i></button></div><p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="srow"><div><b>Sabit seri bildirimi</b></div><button class="sw ${S.streakNotif?'on':''}" role="switch" aria-checked="${!!S.streakNotif}" aria-label="Sabit seri bildirimi" data-act="streakn"><i></i></button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p></section><section class="card setc"><h2>Ses</h2><div class="srow"><div><b>Ses efektleri</b><div class="muted">Doğru ve yanlış cevap sesleri</div></div><button class="sw ${S.mute?'':'on'}" role="switch" aria-checked="${!S.mute}" aria-label="Ses efektleri" data-act="mute"><i></i></button></div></section><section class="card setc"><h2>Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
+    return `<div class="stack"><section class="card setc"><h2>Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.<br><span id="syncl">${syncLine()}</span></p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p></section><section class="card setc"><h2>Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p></section><section class="card setc"><h2>Hatırlatmalar</h2>${LN()?`<div class="srow"><div><b>Hatırlatmalar</b></div><button class="sw ${S.notify?'on':''}" role="switch" aria-checked="${!!S.notify}" aria-label="Hatırlatmalar" data-act="notify"><i></i></button></div><p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="srow"><div><b>Sabit seri bildirimi</b></div><button class="sw ${S.streakNotif?'on':''}" role="switch" aria-checked="${!!S.streakNotif}" aria-label="Sabit seri bildirimi" data-act="streakn"><i></i></button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p></section><section class="card setc"><h2>Ses</h2><div class="srow"><div><b>Ses efektleri</b><div class="muted">Doğru ve yanlış cevap sesleri</div></div><button class="sw ${S.mute?'':'on'}" role="switch" aria-checked="${!S.mute}" aria-label="Ses efektleri" data-act="mute"><i></i></button></div></section><section class="card setc"><h2>Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
     <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${S.lang==='zh'?'Pinyin yaz (ses işareti şart değil)':L[S.lang].ad+' karşılığı'}" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form></section><section class="card setc"><h2>İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
     <div class="row"><button class="btn ghost" data-act="bkcopy">Kodu kopyala</button><input type="text" id="bk" placeholder="Kodu buraya yapıştır" aria-label="Yedek kodu"><button class="btn ghost" data-act="bkload">Geri yükle</button></div><p class="muted" id="bkmsg" role="status"></p></section></div>`;
   }
@@ -1243,7 +1256,7 @@ function handle(b){
     try{navigator.clipboard.writeText(code).then(ok,no)}catch(e){no()}return}
   if(a==='bkload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(!o||typeof o!=='object'||!o.words)throw 0;S=Object.assign({lang:'en',goal:60,words:{},custom:{},min:{},story:{}},o);save();render();msg('İlerleme geri yüklendi.')}catch(e){msg('Kod geçersiz.')}return}
   if(a==='gin'||a==='gout'||a==='gsync'){
-    const f=a==='gin'?googleIn:a==='gout'?googleOut:async()=>{try{await cloudPull();return 'Eşitlendi.'}catch(e){return 'Eşitlenemedi.'}};
+    const f=a==='gin'?googleIn:a==='gout'?googleOut:async()=>{try{await cloudPull();return 'Eşitlendi. Bulutta '+SYNC.n+' kelimelik ilerleme var.'}catch(e){return 'Eşitlenemedi: '+SYNC.err}};
     f().then(t=>{render();const e=$('#gmsg');if(e)e.textContent=t});return}
   if(a==='streakn'){
     (async()=>{S.streakNotif=!S.streakNotif;save();
@@ -1290,7 +1303,11 @@ document.addEventListener('change',e=>{
   if(e.target.id==='goal'){S.goal=+e.target.value;save();render()}
   if(e.target.id==='sn-from'){S.snFrom=+e.target.value;if((S.snTo==null?23:S.snTo)<=S.snFrom)S.snTo=Math.min(24,S.snFrom+1);save();streakNotif();render()}
   if(e.target.id==='sn-to'){S.snTo=+e.target.value;save();streakNotif();render()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&V.view==='home'){settleShield();render()}});
+let lastPull=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(USER){clearTimeout(pushT);cloudPush().catch(()=>{})}return}
+  if(USER&&Date.now()-lastPull>20000){lastPull=Date.now();cloudPull().then(()=>{if(V.view==='home')render()}).catch(()=>{})}
+  if(V.view==='home'){settleShield();render()}});
 document.addEventListener('submit',e=>{
   if(e.target.id==='addf'){e.preventDefault();
     const tr=$('#a-tr').value.trim(),t=$('#a-t').value.trim(),h=$('#a-h').value.trim();if(!tr||!t)return;
