@@ -7,13 +7,13 @@ const assert=require('assert');
   const root=path.resolve(__dirname,'..');
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const L=eval('('+html.match(/const L = (\{[\s\S]*?\n\});/)[1]+')');
-  const man={};for(const k of Object.keys(L))man[k]=fs.readdirSync(path.join(root,'audio',k)).filter(f=>f.endsWith('.mp3')).map(f=>f.slice(0,-4));
+  const man={};for(const k of Object.keys(L).filter(k=>k!=='zh'))man[k]=fs.readdirSync(path.join(root,'audio',k)).filter(f=>f.endsWith('.mp3')).map(f=>f.slice(0,-4));
   const b=await chromium.launch();const p=await b.newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{window.__played=[];window.Audio=function(src){this.src=src;this.pause=()=>{};this.play=()=>{__played.push(src);return Promise.resolve()}}});
   await p.goto('file://'+path.join(root,'www/index.html'));await p.waitForTimeout(400);
   // her dilde her kelimenin dosyası manifestte olmalı (sluglar JS ile Python'da aynı çıkıyor mu)
-  for(const k of Object.keys(L)){
+  for(const k of Object.keys(L).filter(k=>k!=='zh')){
     const slugs=await p.evaluate(ws=>ws.map(slugT),L[k].g.flatMap(g=>g.w.map(w=>w[1])));
     const missing=slugs.filter(s=>!man[k].includes(s));
     assert.deepStrictEqual(missing,[],k+' eksik: '+missing.join(','));

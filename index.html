@@ -258,6 +258,8 @@ body{padding-block:20px calc(120px + env(safe-area-inset-bottom,0px))}
 .wk-s{font-size:.85rem}.wk-s .muted{font-size:.8rem}
 .wk:has(.lang.open){position:relative;z-index:9}
 .brand svg{width:30px;height:30px}.top{margin-bottom:4px}
+.py{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);line-height:1.2;margin-top:1px;letter-spacing:.01em}
+.py2{color:var(--leaf-d);font-size:.85rem}
 /* iOS tarzı: biraz yukarıda yüzen, yalnız ikonlu sade çubuk */
 .dock{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 body{padding-block:20px calc(130px + env(safe-area-inset-bottom,0px))}
@@ -496,8 +498,56 @@ const L = {
       {ad:'İstasyon nerede?',o:'Yolda birine istasyonu sorarsın.',n:[['Entschuldigung, kann ich helfen?','Pardon, yardım edebilir miyim?'],['Gehen Sie geradeaus, dann links.','Düz gidin, sonra sola dönün.'],['Gern geschehen. Auf Wiedersehen!','Rica ederim. Hoşça kalın!']],
        c:[[['Wo ist der Bahnhof?','İstasyon nerede?',2],['Bahnhof.','İstasyon.',1],['Katze.','Kedi.',0]],[['Vielen Dank!','Çok teşekkürler!',2],['Okay.','Tamam.',1],['Wasser.','Su.',0]],[['Auf Wiedersehen!','Hoşça kalın!',2],['Ja.','Evet.',1],['Buch.','Kitap.',0]]]},
       {"ad":"Otelde","o":"Resepsiyonda odanı alırsın.","n":[["Willkommen im Hotel! Wie heißen Sie?","Otele hoş geldiniz! Adınız ne?"],["Hier ist Ihr Schlüssel. Das Frühstück ist um acht.","İşte anahtarınız. Kahvaltı sekizde."],["Möchten Sie noch etwas?","Başka bir şey ister misiniz?"]],"c":[[["Mein Name ist Ali.","Adım Ali.",2],["Ali.","Ali.",1],["Wasser.","Su.",0]],[["Vielen Dank!","Çok teşekkürler!",2],["Okay.","Tamam.",1],["Katze.","Kedi.",0]],[["Nein, danke. Gute Nacht!","Hayır, teşekkürler. İyi geceler!",2],["Nein.","Hayır.",1],["Hund.","Köpek.",0]]]},
-      {"ad":"Alışverişte","o":"Dükkânda bir şey satın alırsın.","n":[["Hallo! Kann ich helfen?","Merhaba! Yardımcı olabilir miyim?"],["Das macht einen Euro.","Bu bir euro."],["Einen schönen Tag noch!","İyi günler!"]],"c":[[["Ich möchte einen Apfel, bitte.","Bir elma istiyorum, lütfen.",2],["Apfel.","Elma.",1],["Morgen.","Yarın.",0]],[["Bitte schön. Danke!","Buyurun. Teşekkürler!",2],["Okay.","Tamam.",1],["Tür.","Kapı.",0]],[["Ihnen auch! Auf Wiedersehen!","Size de! Hoşça kalın!",2],["Tschüss.","Hoşça kal.",1],["Grün.","Yeşil.",0]]]}]}
+      {"ad":"Alışverişte","o":"Dükkânda bir şey satın alırsın.","n":[["Hallo! Kann ich helfen?","Merhaba! Yardımcı olabilir miyim?"],["Das macht einen Euro.","Bu bir euro."],["Einen schönen Tag noch!","İyi günler!"]],"c":[[["Ich möchte einen Apfel, bitte.","Bir elma istiyorum, lütfen.",2],["Apfel.","Elma.",1],["Morgen.","Yarın.",0]],[["Bitte schön. Danke!","Buyurun. Teşekkürler!",2],["Okay.","Tamam.",1],["Tür.","Kapı.",0]],[["Ihnen auch! Auf Wiedersehen!","Size de! Hoşça kalın!",2],["Tschüss.","Hoşça kal.",1],["Grün.","Yeşil.",0]]]}]},
+  zh:{ad:'Çince',tts:'zh-CN',
+    x:{'在':'zài','很':'hěn','吗':'ma','有':'yǒu','这':'zhè','阿里':'Ā lǐ','很好':'hěn hǎo','给我':'gěi wǒ','一杯':'yì bēi','上学':'shàng xué','街上':'jiē shang','城市里':'chéng shì lǐ','下雨':'xià yǔ','哪里':'nǎ lǐ','开门':'kāi mén','关门':'guān mén','上':'shàng'},
+    g:[
+      {id:'sel',ad:'Selamlaşma',w:[['merhaba','你好|nǐ hǎo',''],['günaydın','早上好|zǎo shang hǎo',''],['iyi geceler','晚安|wǎn ān',''],['teşekkürler','谢谢|xiè xie',''],['lütfen','请|qǐng',''],['hoşça kal','再见|zài jiàn','再 = tekrar, 见 = görmek. Yani "tekrar görüşürüz" demek.']],
+       s:[['Günaydın, nasılsın?','早上好 你好 吗'],['Hoşça kal, iyi geceler','再见 晚安']]},
+      {id:'tan',ad:'Tanışma',w:[['ben','我|wǒ',''],['sen','你|nǐ',''],['adım','我的名字|wǒ de míng zi',''],['evet','是|shì','Çincede tek bir "evet" yoktur. 是 "öyledir" demektir.'],['hayır','不是|bú shì',''],['özür dilerim','对不起|duì bu qǐ','']],
+       s:[['Benim adım Ali','我的名字 是 阿里'],['Evet, ben iyiyim','是 我 很好']]},
+      {id:'yem',ad:'Yiyecek ve içecek',w:[['elma','苹果|píng guǒ',''],['su','水|shuǐ',''],['ekmek','面包|miàn bāo',''],['süt','牛奶|niú nǎi','牛 = inek, 奶 = süt.'],['kahve','咖啡|kā fēi','Okunuşu "ka-fey". Türkçedeki "kahve" ile benzer.'],['çay','茶|chá','Türkçedeki "çay" ile 茶 (chá) aynı kökten gelir.']],
+       s:[['Su istiyorum','我 要 水'],['Bir kahve, lütfen','请 给我 一杯 咖啡']]},
+      {id:'say',ad:'Sayılar',w:[['bir','一|yī',''],['iki','二|èr',''],['üç','三|sān',''],['dört','四|sì',''],['beş','五|wǔ',''],['on','十|shí','']],
+       s:[['Bir, iki, üç, dört, beş','一 二 三 四 五']]},
+      {id:'hay',ad:'Hayvanlar',w:[['kedi','猫|māo',''],['köpek','狗|gǒu',''],['kuş','鸟|niǎo',''],['balık','鱼|yú',''],['at','马|mǎ',''],['inek','牛|niú','']],
+       s:[['Kedi evde','猫 在 家'],['Köpek balık yiyor','狗 吃 鱼']]},
+      {id:'yer',ad:'Ev ve okul',w:[['ev','家|jiā',''],['okul','学校|xué xiào',''],['kitap','书|shū',''],['araba','汽车|qì chē','汽 = buhar, 车 = araç.'],['kapı','门|mén',''],['masa','桌子|zhuō zi','']],
+       s:[['Kitabı okuyorum','我 看 书'],['Kitap masada','书 在 桌子 上']]},
+      {id:'zam',ad:'Zaman',w:[['bugün','今天|jīn tiān',''],['yarın','明天|míng tiān',''],['dün','昨天|zuó tiān',''],['sabah','早上|zǎo shang',''],['akşam','晚上|wǎn shang',''],['gece','夜里|yè lǐ','']],
+       s:[['Bugün okul var','今天 上学'],['Yarın sabah','明天 早上']]},
+      {id:'seh',ad:'Şehir',w:[['şehir','城市|chéng shì',''],['sokak','街|jiē',''],['istasyon','车站|chē zhàn','车 = araç, 站 = durak.'],['lokanta','餐厅|cān tīng',''],['hastane','医院|yī yuàn',''],['banka','银行|yín háng','银 = gümüş, 行 = kurum. Yani "gümüş (para) kurumu".']],
+       s:[['İstasyon sokakta','车站 在 街上'],['Hastane şehirde','医院 在 城市里']]},
+      {id:'aile',ad:'Aile',w:[['anne','妈妈|mā ma',''],['baba','爸爸|bà ba',''],['erkek kardeş','哥哥|gē ge','Çincede ağabey 哥哥, küçük erkek kardeş 弟弟 (dì di) diye ayrılır.'],['kız kardeş','姐姐|jiě jie','Çincede abla 姐姐, küçük kız kardeş 妹妹 (mèi mei) diye ayrılır.'],['çocuk','孩子|hái zi',''],['arkadaş','朋友|péng you','']],
+       s:[['Annem evde','妈妈 在 家'],['Arkadaşım okulda','朋友 在 学校']]},
+      {id:'ren',ad:'Renkler',w:[['kırmızı','红色|hóng sè',''],['mavi','蓝色|lán sè',''],['yeşil','绿色|lǜ sè',''],['sarı','黄色|huáng sè',''],['siyah','黑色|hēi sè',''],['beyaz','白色|bái sè','']],
+       s:[['Elma kırmızı','苹果 是 红色'],['Kedi siyah','猫 是 黑色']]},
+      {id:'sif',ad:'Sıfatlar',w:[['büyük','大|dà',''],['küçük','小|xiǎo',''],['iyi','好|hǎo',''],['kötü','坏|huài',''],['sıcak','热|rè',''],['soğuk','冷|lěng','']],
+       s:[['Su soğuk','水 很 冷'],['Ev büyük','家 很 大']]},
+      {id:'fii',ad:'Fiiller',w:[['yemek yemek','吃|chī',''],['içmek','喝|hē',''],['gitmek','去|qù',''],['gelmek','来|lái',''],['görmek','看|kàn',''],['istemek','要|yào','']],
+       s:[['Ben su içiyorum','我 喝 水'],['Sen okula gidiyorsun','你 去 学校']]},
+      {id:'ali',ad:'Alışveriş',w:[['para','钱|qián',''],['fiyat','价格|jià gé',''],['pahalı','贵|guì',''],['ucuz','便宜|pián yi',''],['açık','开门|kāi mén','开 = açmak, 门 = kapı. Dükkân için "açık" böyle denir.'],['kapalı','关门|guān mén','关 = kapatmak, 门 = kapı.']],
+       s:[['Bu pahalı','这 很 贵'],['Banka açık','银行 开门']]},
+      {id:'sey',ad:'Seyahat',w:[['otel','酒店|jiǔ diàn',''],['uçak','飞机|fēi jī','飞 = uçmak, 机 = makine.'],['bilet','票|piào',''],['havalimanı','机场|jī chǎng','机 = makine, 场 = alan. Yani "uçak alanı".'],['otobüs','公交车|gōng jiāo chē',''],['harita','地图|dì tú','']],
+       s:[['Bilet nerede?','票 在 哪里'],['Otel şehirde','酒店 在 城市里']]},
+      {id:'doga',ad:'Doğa',w:[['güneş','太阳|tài yáng',''],['yağmur','雨|yǔ',''],['deniz','海|hǎi',''],['ağaç','树|shù',''],['dağ','山|shān',''],['nehir','河|hé','']],
+       s:[['Bugün yağmur var','今天 下雨'],['Ağaç büyük','树 很 大']]},
+      {id:'gun',ad:'Günler',w:[['pazartesi','星期一|xīng qī yī',''],['salı','星期二|xīng qī èr',''],['çarşamba','星期三|xīng qī sān',''],['perşembe','星期四|xīng qī sì',''],['cuma','星期五|xīng qī wǔ',''],['hafta sonu','周末|zhōu mò','周 = hafta, 末 = son. Yani "haftanın sonu".']],
+       s:[['Bugün cuma','今天 星期五'],['Yarın hafta sonu','明天 周末']]}],
+    st:[
+      {ad:'Kafede',o:'Garsona sipariş verirsin.',n:[['你好！你想要什么？','Merhaba! Ne istersiniz?','nǐ hǎo! nǐ xiǎng yào shén me?'],['还要别的吗？','Başka bir şey var mı?','hái yào bié de ma?'],['给你。','Buyurun.','gěi nǐ.']],
+       c:[[['请给我水。','Su, lütfen.',2,'qǐng gěi wǒ shuǐ.'],['我要面包。','Ekmek istiyorum.',1,'wǒ yào miàn bāo.'],['猫。','Kedi.',0,'māo.']],[['不用了，谢谢。','Hayır, teşekkürler.',2,'bú yòng le, xiè xie.'],['要，请给我牛奶。','Evet, süt lütfen.',2,'yào, qǐng gěi wǒ niú nǎi.'],['狗。','Köpek.',0,'gǒu.']],[['谢谢！','Teşekkürler!',2,'xiè xie!'],['再见。','Hoşça kal.',1,'zài jiàn.'],['家。','Ev.',0,'jiā.']]]},
+      {ad:'İstasyon nerede?',o:'Yolda birine istasyonu sorarsın.',n:[['你好，需要帮忙吗？','Pardon, yardım edebilir miyim?','nǐ hǎo, xū yào bāng máng ma?'],['一直走，然后左转。','Düz gidin, sonra sola dönün.','yì zhí zǒu, rán hòu zuǒ zhuǎn.'],['不客气。再见！','Rica ederim. Hoşça kalın!','bú kè qi. zài jiàn!']],
+       c:[[['车站在哪里？','İstasyon nerede?',2,'chē zhàn zài nǎ lǐ?'],['车站。','İstasyon.',1,'chē zhàn.'],['猫。','Kedi.',0,'māo.']],[['非常感谢！','Çok teşekkürler!',2,'fēi cháng gǎn xiè!'],['好的。','Tamam.',1,'hǎo de.'],['水。','Su.',0,'shuǐ.']],[['再见！','Hoşça kalın!',2,'zài jiàn!'],['是。','Evet.',1,'shì.'],['书。','Kitap.',0,'shū.']]]},
+      {ad:'Otelde',o:'Resepsiyonda odanı alırsın.',n:[['欢迎来到酒店！您叫什么名字？','Otele hoş geldiniz! Adınız ne?','huān yíng lái dào jiǔ diàn! nín jiào shén me míng zi?'],['这是您的钥匙。早餐八点。','İşte anahtarınız. Kahvaltı sekizde.','zhè shì nín de yào shi. zǎo cān bā diǎn.'],['还需要别的吗？','Başka bir şey ister misiniz?','hái xū yào bié de ma?']],
+       c:[[['我叫阿里。','Adım Ali.',2,'wǒ jiào Ā lǐ.'],['阿里。','Ali.',1,'Ā lǐ.'],['水。','Su.',0,'shuǐ.']],[['非常感谢！','Çok teşekkürler!',2,'fēi cháng gǎn xiè!'],['好的。','Tamam.',1,'hǎo de.'],['猫。','Kedi.',0,'māo.']],[['不用了，谢谢。晚安！','Hayır, teşekkürler. İyi geceler!',2,'bú yòng le, xiè xie. wǎn ān!'],['不。','Hayır.',1,'bù.'],['狗。','Köpek.',0,'gǒu.']]]},
+      {ad:'Alışverişte',o:'Dükkânda bir şey satın alırsın.',n:[['你好！需要帮忙吗？','Merhaba! Yardımcı olabilir miyim?','nǐ hǎo! xū yào bāng máng ma?'],['一块钱。','Bir yuan.','yí kuài qián.'],['祝你今天愉快！','İyi günler!','zhù nǐ jīn tiān yú kuài!']],
+       c:[[['我要一个苹果，谢谢。','Bir elma istiyorum, lütfen.',2,'wǒ yào yí ge píng guǒ, xiè xie.'],['苹果。','Elma.',1,'píng guǒ.'],['明天。','Yarın.',0,'míng tiān.']],[['给你。谢谢！','Buyurun. Teşekkürler!',2,'gěi nǐ. xiè xie!'],['好的。','Tamam.',1,'hǎo de.'],['门。','Kapı.',0,'mén.']],[['你也是！再见！','Size de! Hoşça kalın!',2,'nǐ yě shì! zài jiàn!'],['再见。','Hoşça kal.',1,'zài jiàn.'],['绿色。','Yeşil.',0,'lǜ sè.']]]}]}
 };
+const PY=Object.assign({},L.zh.x);
+const tl=t=>esc(t)+(S.lang==='zh'&&PY[t]?`<small class="py">${esc(PY[t])}</small>`:'');
+const tgt=w=>S.lang==='zh'&&w.p?w.p:w.t;
+const dz=t=>S.lang==='zh'?String(t).replace(/ /g,''):t;
 const DAY=864e5, GAP=[0,1,3,7,14];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -540,7 +590,7 @@ try{const r=localStorage.getItem('filiz2');if(r)S=Object.assign(S,JSON.parse(r))
 const save=()=>{S.ts=Date.now();try{localStorage.setItem('filiz2',JSON.stringify(S))}catch(e){}queuePush()};
 let V={tab:'yol',view:'home',tip:null,tr:null};
 const groups=()=>{
-  const g=L[S.lang].g.map(x=>({id:x.id,ad:x.ad,w:x.w.map(a=>({tr:a[0],t:a[1],h:a[2]})),s:x.s.map(a=>({tr:a[0],t:a[1]}))}));
+  const g=L[S.lang].g.map(x=>({id:x.id,ad:x.ad,w:x.w.map(a=>{let t=a[1],p='';if(S.lang==='zh'){const i=t.indexOf('|');if(i>0){p=t.slice(i+1);t=t.slice(0,i);PY[t]=p}}return{tr:a[0],t,h:a[2],p}}),s:x.s.map(a=>({tr:a[0],t:a[1]}))}));
   const c=(S.custom[S.lang]||[]);
   if(c.length)g.push({id:'ben',ad:'Benim kelimelerim',w:c.map(a=>({tr:a[0],t:a[1],h:a[2]||''})),s:[]});
   return g;};
@@ -577,7 +627,7 @@ function playClip(t){
     const a=new Audio('data:audio/mpeg;base64,'+b64);curAudio=a;
     const p=a.play();if(p&&p.catch)p.catch(()=>{if(curAudio===a)curAudio=null;speakTTS(t)});
     return true}catch(e){return false}}
-function speak(t){if(!playClip(t))speakTTS(t)}
+function speak(t){t=dz(t);if(!playClip(t))speakTTS(t)}
 async function speakTTS(t){
   const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
   if(!native)return webSpeak(t);
@@ -1037,7 +1087,7 @@ function tab(due){
   }
   if(V.tab==='ben'){
     return `<div class="stack"><section class="card setc"><h2>Hesap</h2>${NP('FirebaseAuthentication')?(USER?`<p class="muted"><b>${esc(USER.displayName||'')}</b> ${esc(USER.email||'')}<br>İlerleme bulutta saklanıyor. Başka telefonda aynı hesapla girince geri gelir.</p><div class="row"><button class="btn ghost" data-act="gsync">Şimdi eşitle</button><button class="btn ghost" data-act="gout">Çıkış yap</button></div>`:`<p class="muted">Giriş yap, ilerlemen bulutta saklansın. Telefon değiştirsen de kaybolmaz.</p><div class="row"><button class="btn" data-act="gin">Google ile giriş yap</button></div>`):`<p class="muted">Google ile giriş mobil uygulamada çalışır.</p>`}<p class="muted" id="gmsg" role="status"></p></section><section class="card setc"><h2>Seri kalkanı</h2><p class="muted">Bir gün ders bitirmezsen serin kaybolmaz: kalkan o günü kurtarır. En fazla 2 kalkan biriktirirsin. Kalkan: <b>${S.shield||0} / 2</b></p><div class="row">${NP('AdMob')?`<button class="btn" data-act="watchad" ${(S.shield||0)>=2?'disabled':''}>Reklam izle</button>`:''}<button class="btn ghost" data-act="puzzle" ${(S.shield||0)>=2?'disabled':''}>Yapboz çöz</button></div><p class="muted" id="adm" role="status"></p></section><section class="card setc"><h2>Hatırlatmalar</h2>${LN()?`<div class="srow"><div><b>Hatırlatmalar</b></div><button class="sw ${S.notify?'on':''}" role="switch" aria-checked="${!!S.notify}" aria-label="Hatırlatmalar" data-act="notify"><i></i></button></div><p class="muted">Akşam 19:00'da ve bitkilerin susadığı zaman telefona bildirim gelir. Seri ya da suçlama yok.</p><p class="muted">Xiaomi telefonlarda bildirim gelmezse: Ayarlar, Uygulamalar, Filiz içinde "Otomatik başlat"ı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p><div class="srow"><div><b>Sabit seri bildirimi</b></div><button class="sw ${S.streakNotif?'on':''}" role="switch" aria-checked="${!!S.streakNotif}" aria-label="Sabit seri bildirimi" data-act="streakn"><i></i></button></div><p class="muted">Seri bildirimi, seçtiğin saat aralığında panelde sabit durur ve serinin sıfırlanmasına kalan süreyi canlı gösterir. Aralığın dışında görünmez.</p>${(()=>{const f=S.snFrom==null?18:S.snFrom,t=Math.max(f+1,S.snTo==null?23:S.snTo),o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${String(h%24).padStart(2,'0')}:00</option>`).join('');return S.streakNotif?`<div class="row"><span class="muted">Şu saatler arasında göster</span><select id="sn-from" aria-label="Başlangıç saati">${o(0,22,f)}</select><span class="muted">ile</span><select id="sn-to" aria-label="Bitiş saati">${o(f+1,24,t)}</select></div>`:''})()}`:`<p class="muted">Bildirimler mobil uygulamada çalışır. Tarayıcıdaki sürümde yalnızca sayfa açıkken hatırlatma görürsün.</p>`}<p class="muted" id="ntmsg" role="status"></p></section><section class="card setc"><h2>Ses</h2><div class="srow"><div><b>Ses efektleri</b><div class="muted">Doğru ve yanlış cevap sesleri</div></div><button class="sw ${S.mute?'':'on'}" role="switch" aria-checked="${!S.mute}" aria-label="Ses efektleri" data-act="mute"><i></i></button></div></section><section class="card setc"><h2>Kendi kelimeni ekle</h2><p class="muted">Eklediğin kelime bahçene yeni bir tohum olarak düşer. Ses benzerliği ipucunu kendin yaz.</p>
-    <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${L[S.lang].ad} karşılığı" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form></section><section class="card setc"><h2>İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
+    <form class="add" id="addf"><input type="text" id="a-tr" placeholder="Türkçesi" required><input type="text" id="a-t" placeholder="${S.lang==='zh'?'Pinyin yaz (ses işareti şart değil)':L[S.lang].ad+' karşılığı'}" required><input type="text" id="a-h" placeholder="Türkçe ses ipucu (isteğe bağlı)"><button class="btn" type="submit">Tohumu ek</button></form></section><section class="card setc"><h2>İlerlemeni taşı</h2><p class="muted">Hesap sistemi yok, ilerleme bu tarayıcıda durur. Başka cihaza geçmek için kodu kopyala, orada yapıştır.</p>
     <div class="row"><button class="btn ghost" data-act="bkcopy">Kodu kopyala</button><input type="text" id="bk" placeholder="Kodu buraya yapıştır" aria-label="Yedek kodu"><button class="btn ghost" data-act="bkload">Geri yükle</button></div><p class="muted" id="bkmsg" role="status"></p></section></div>`;
   }
   if(V.tab==='bahce'){
@@ -1048,15 +1098,15 @@ function tab(due){
       const st=ws(sel),ex=groups().flatMap(g=>g.s).filter(x=>norm(x.t).includes(norm(sel.t)));
       const gg=gs.find(g=>g.w.some(x=>x.t===sel.t)),nm=stageName(gg&&GSP[gg.id],st.lvl);
       const when=st.lvl>0?(st.due<=Date.now()?'Susadı, sulama zamanı.':'Sonraki sulama: '+new Date(st.due).toLocaleDateString('tr-TR')):'Henüz ekilmedi.';
-      panel=`<div class="card detail"><div class="row"><span class="big">${esc(sel.t)}</span><button class="say" data-say="${esc(sel.t)}" aria-label="Dinle">♪</button></div><div>${esc(sel.tr)} <span class="chip">${nm}</span> <span class="muted">${when}</span></div>${sel.h?`<div class="hint">${esc(sel.h)}</div>`:''}${ex.length?`<div class="muted">Bu kelimenin geçtiği cümleler</div>${ex.map(x=>`<div><b>${esc(x.t)}</b> <span class="muted">${esc(x.tr)}</span></div>`).join('')}`:''}<div><button class="btn ghost" data-plant="${esc(sel.t)}">Kapat</button></div></div>`;
+      panel=`<div class="card detail"><div class="row"><span class="big">${tl(sel.t)}</span><button class="say" data-say="${esc(sel.t)}" aria-label="Dinle">♪</button></div><div>${esc(sel.tr)} <span class="chip">${nm}</span> <span class="muted">${when}</span></div>${sel.h?`<div class="hint">${esc(sel.h)}</div>`:''}${ex.length?`<div class="muted">Bu kelimenin geçtiği cümleler</div>${ex.map(x=>`<div><b>${esc(dz(x.t))}</b> <span class="muted">${esc(x.tr)}</span></div>`).join('')}`:''}<div><button class="btn ghost" data-plant="${esc(sel.t)}">Kapat</button></div></div>`;
     }
-    return panel+`<p class="muted">${n} çiçek açtı. Bir bitkiye dokun: sesi, ipucu ve geçtiği cümleler açılır.</p>`+gs.map(g=>`<div class="gh big">${spPlant(GSP[g.id],gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${GSP[g.id]?SP[GSP[g.id]].ad+' · '+stageName(GSP[g.id],gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="plot">${g.w.map(w=>{const s=ws(w),wl=isDue(w);return `<button class="plant ${wl?'wilt':''}" data-plant="${esc(w.t)}" aria-label="${esc(w.t)}, ${esc(w.tr)}" style="font:inherit;color:inherit;cursor:pointer">${spPlant(GSP[g.id],s.lvl,wl)}<b>${esc(w.t)}</b><small>${esc(w.tr)}${wl?' · susadı':''}</small></button>`}).join('')}</div>`).join('');
+    return panel+`<p class="muted">${n} çiçek açtı. Bir bitkiye dokun: sesi, ipucu ve geçtiği cümleler açılır.</p>`+gs.map(g=>`<div class="gh big">${spPlant(GSP[g.id],gStage(g),false)}<div><h3>${esc(g.ad)}</h3><div class="muted">${GSP[g.id]?SP[GSP[g.id]].ad+' · '+stageName(GSP[g.id],gStage(g)):'Kendi bitkilerin'}</div></div></div><div class="plot">${g.w.map(w=>{const s=ws(w),wl=isDue(w);return `<button class="plant ${wl?'wilt':''}" data-plant="${esc(w.t)}" aria-label="${esc(w.t)}, ${esc(w.tr)}" style="font:inherit;color:inherit;cursor:pointer">${spPlant(GSP[g.id],s.lvl,wl)}<b>${tl(w.t)}</b><small>${esc(w.tr)}${wl?' · susadı':''}</small></button>`}).join('')}</div>`).join('');
   }
   if(V.tab==='hikaye'){
     return `<div class="grid">${L[S.lang].st.map((st,i)=>{const b=S.story[S.lang+':'+i];return `<div class="card"><h3>${esc(st.ad)}</h3><p class="muted" style="margin:0">${esc(st.o)} Cevaplarına göre kibarlık puanı alırsın.</p>${b!=null?`<div class="chips"><span class="chip">En iyi: ${b} / 6</span></div>`:''}<div><button class="btn" data-act="story" data-si="${i}">Sahneye gir</button></div></div>`}).join('')}</div>`;
   }
   const m=mistakes();
-  return m.length?`<p class="muted">Yanlış yaptığın kelimeler burada toplanır, can kaybetmezsin. Doğru bilmeye başlayınca listeden düşer.</p><div class="chips">${m.map(w=>`<span class="chip warn">${esc(w.t)} = ${esc(w.tr)}</span>`).join('')}</div><p><button class="btn" data-act="mist">Hataları çalış</button></p>`:`<div class="empty">Defter boş. Yanlış yaptığın kelimeler burada belirecek.</div>`;
+  return m.length?`<p class="muted">Yanlış yaptığın kelimeler burada toplanır, can kaybetmezsin. Doğru bilmeye başlayınca listeden düşer.</p><div class="chips">${m.map(w=>`<span class="chip warn">${esc(w.t)}${S.lang==='zh'&&w.p?' ('+esc(w.p)+')':''} = ${esc(w.tr)}</span>`).join('')}</div><p><button class="btn" data-act="mist">Hataları çalış</button></p>`:`<div class="empty">Defter boş. Yanlış yaptığın kelimeler burada belirecek.</div>`;
 }
 
 /* ---------- Ders ---------- */
@@ -1081,16 +1131,16 @@ function renderLesson(){
   const lk='l'+V.i,fresh=V.lk!==lk;V.lk=lk;
   let body='',act='';
   const say=t=>`<button class="say" data-say="${esc(t)}" aria-label="Dinle">♪</button>`;
-  if(q.k==='intro'){act='<button class="btn" data-act="next">Anladım</button>';body=`<div class="prompt">Yeni tohum</div><div class="row"><span class="big">${esc(q.w.t)}</span>${say(q.w.t)}</div><div>${esc(q.w.tr)}</div>${q.w.h?`<div class="hint"><b>Türkçe köprü:</b> ${esc(q.w.h)}</div>`:''}`}
+  if(q.k==='intro'){act='<button class="btn" data-act="next">Anladım</button>';body=`<div class="prompt">Yeni tohum</div><div class="row"><span class="big">${tl(q.w.t)}</span>${say(q.w.t)}</div><div>${esc(q.w.tr)}</div>${q.w.h?`<div class="hint"><b>Türkçe köprü:</b> ${esc(q.w.h)}</div>`:''}`}
   else if(q.k==='tr2t'||q.k==='t2tr'||q.k==='listen'){
     const toT=q.k==='t2tr',show=q.k==='tr2t'?q.w.t:q.w.tr;
     const title=q.k==='listen'?'Duyduğun kelimeyi seç':(toT?'Doğru karşılığı seç':'Bu ne demek?');
-    body=`<div class="prompt">${title}</div>${q.k==='listen'?`<div class="row"><button class="say big" data-say="${esc(q.w.t)}" aria-label="Dinle">♪</button><span class="muted">Dokun, tekrar dinle</span></div>`:`<div class="row"><span class="big">${esc(show)}</span>${q.k==='tr2t'?say(q.w.t):''}</div>`}<div class="opts">${q.o.map((o,oi)=>`<button class="opt ${fb?(o===(q.k==='tr2t'?q.w.tr:q.w.t)?'ok':(fb.pick===o?'no':'')):''}" data-pick="${esc(o)}" ${fb?'disabled':''}><span class="ltr">${'ABCD'[oi]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    body=`<div class="prompt">${title}</div>${q.k==='listen'?`<div class="row"><button class="say big" data-say="${esc(q.w.t)}" aria-label="Dinle">♪</button><span class="muted">Dokun, tekrar dinle</span></div>`:`<div class="row"><span class="big">${q.k==='tr2t'?tl(show):esc(show)}</span>${q.k==='tr2t'?say(q.w.t):''}</div>`}<div class="opts">${q.o.map((o,oi)=>`<button class="opt ${fb?(o===(q.k==='tr2t'?q.w.tr:q.w.t)?'ok':(fb.pick===o?'no':'')):''}" data-pick="${esc(o)}" ${fb?'disabled':''}><span class="ltr">${'ABCD'[oi]}</span><span>${q.k==='tr2t'?esc(o):tl(o)}</span></button>`).join('')}</div>`;
     if(q.k==='listen'&&!fb)setTimeout(()=>speak(q.w.t),200);
   }else if(q.k==='type'){act='<button class="btn" data-act="check">Kontrol et</button>';body=`<div class="prompt">Şunu yaz</div><div class="big">${esc(q.w.tr)}</div><div class="row"><input type="text" id="ty" autocomplete="off" autocapitalize="off" placeholder="${L[S.lang].ad} karşılığı" value="${esc(V.typed||'')}" ${fb?'disabled':''}></div>${V.sug&&!fb?`<div class="hint" role="status">Şunu mu demek istedin: <b>${esc(V.sug)}</b>?<div class="row" style="margin-top:8px"><button class="btn" data-act="sugyes">Evet, bu</button><button class="btn ghost" data-act="sugno">Düzelteyim</button></div></div>`:''}`}
   else{act=`<button class="btn" data-act="check" ${V.built.length?'':'disabled'}>Kontrol et</button>`;body=`${q.k==='lbuild'?`<div class="prompt">Duyduğunu kur</div><div class="row"><button class="say big" data-say="${esc(q.s.t)}" aria-label="Dinle">♪</button><span class="muted">Dinle ve kelimeleri sırala</span></div>`:`<div class="prompt">Cümleyi kur</div><div class="big" style="font-size:1.5rem">${esc(q.s.tr)}</div>`}<div class="tray">${V.built.map((t,i)=>`<button class="tile" data-un="${i}" ${fb?'disabled':''}>${esc(t)}</button>`).join('')}</div><div class="tiles">${q.tiles.map((t,i)=>(V.usedIdx||[]).includes(i)?'':`<button class="tile" data-tile="${i}" ${fb?'disabled':''}>${esc(t)}</button>`).join('')}</div>`}
   if(q.k==='lbuild'&&!fb&&fresh)setTimeout(()=>speak(q.s.t),250);
-  const ans=q.w?(q.k==='tr2t'?q.w.tr:q.w.t):q.s&&q.s.t;
+  const ans=q.w?(q.k==='tr2t'?q.w.tr:q.k==='type'&&S.lang==='zh'?q.w.t+' ('+q.w.p+')':q.w.t):q.s&&dz(q.s.t);
   const foot=fb?`<div class="fb ${fb.ok?'ok':'no'}" role="status" aria-live="polite"><div><b>${fb.ok?'Güzel!':'Sorun değil, sonra tekrar ederiz.'}</b><div>${fb.ok?'':'Doğrusu: '+esc(ans)}${!fb.ok&&q.w&&q.w.h?`<br><span class="muted">Köprü: ${esc(q.w.h)}</span>`:''}</div></div><button class="btn" data-act="next">Devam</button></div>`:'';
   a.innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" data-act="quit" aria-label="Dersten çık">×</button><div class="bar"><i style="width:${pc}%"></i></div><span class="muted">${Math.min(V.did+1,V.total)} / ${V.total}</span></div><div class="q${fresh?' enter':''}">${body}</div>${foot}${act&&!fb?`<div class="act">${act}</div>`:''}</div>`;
   const ty=$('#ty');if(ty&&!fb&&!V.sug){ty.focus();ty.setSelectionRange(ty.value.length,ty.value.length)}
@@ -1121,6 +1171,7 @@ function puzzleWord(w){
   return t}
 function startPuzzle(){
   let c=allWords().filter(w=>!/\s/.test(w.t)&&w.t.length>=4&&w.t.length<=9);
+  if(S.lang==='zh')c=allWords().filter(w=>[...w.t].length>=2);
   if(c.length<3)c=allWords().filter(w=>!/\s/.test(w.t));
   const words=shuffle(c).slice(0,3);
   if(!words.length)return;
@@ -1145,10 +1196,10 @@ function renderPuzzle(){
 function renderStory(){
   const st=L[S.lang].st[V.si],n=V.n,sc=V.sc;let h='';
   for(let i=0;i<=Math.min(n,2);i++){
-    h+=`<div class="bubble"><b>${esc(st.n[i][0])}</b><div class="muted">${esc(st.n[i][1])}</div></div>`;
-    if(V.ans[i]!=null){const c=st.c[i][V.ans[i]];h+=`<div class="bubble me"><b>${esc(c[0])}</b><div class="muted">${esc(c[1])}</div></div><div class="muted">${['Karşındaki şaşırdı.','Anlaşıldın ama biraz sert çıktı.','Çok kibar!'][c[2]]}</div>`}}
+    h+=`<div class="bubble"><b>${esc(st.n[i][0])}</b>${st.n[i][2]?`<div class="py2">${esc(st.n[i][2])}</div>`:''}<div class="muted">${esc(st.n[i][1])}</div></div>`;
+    if(V.ans[i]!=null){const c=st.c[i][V.ans[i]];h+=`<div class="bubble me"><b>${esc(c[0])}</b>${c[3]?`<div class="py2">${esc(c[3])}</div>`:''}<div class="muted">${esc(c[1])}</div></div><div class="muted">${['Karşındaki şaşırdı.','Anlaşıldın ama biraz sert çıktı.','Çok kibar!'][c[2]]}</div>`}}
   const last=V.ans[n]!=null;
-  const choose=!last?`<div class="opts">${st.c[n].map((c,i)=>`<button class="opt" data-ch="${i}"><span class="ltr">${'ABCD'[i]}</span><span><span>${esc(c[0])}</span><br><small class="muted">${esc(c[1])}</small></span></button>`).join('')}</div>`:`<div><button class="btn" data-act="${n<2?'snext':'sdone'}">${n<2?'Devam':'Sahneyi bitir'}</button></div>`;
+  const choose=!last?`<div class="opts">${st.c[n].map((c,i)=>`<button class="opt" data-ch="${i}"><span class="ltr">${'ABCD'[i]}</span><span><span>${esc(c[0])}</span>${c[3]?`<br><small class="py2">${esc(c[3])}</small>`:''}<br><small class="muted">${esc(c[1])}</small></span></button>`).join('')}</div>`:`<div><button class="btn" data-act="${n<2?'snext':'sdone'}">${n<2?'Devam':'Sahneyi bitir'}</button></div>`;
   $('#app').innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" data-act="home" aria-label="Çık">×</button><h2>${esc(st.ad)}</h2></div><div class="chat">${h}</div>${choose}</div>`;}
 
 /* ---------- Olaylar ---------- */
@@ -1217,9 +1268,9 @@ function handle(b){
   else if(a==='next')next();
   else if(a==='check'&&q){
     if(q.k==='type'){const v=$('#ty').value;if(!v.trim())return;V.typed=v;
-      const nv=norm(v),nt=norm(q.w.t),len=nt.length,lim=len>=7?2:len>=4?1:0;
+      const zs=x=>S.lang==='zh'?x.replace(/\s/g,''):x,nv=zs(norm(v)),nt=zs(norm(tgt(q.w))),len=nt.length,lim=len>=7?2:len>=4?1:0;
       if(nv===nt){V.pick=v;V.sug=null;answer(true,q)}
-      else if(!q.sugUsed&&lim&&lev(nv,nt)<=lim){q.sugUsed=true;V.sug=q.w.t;render()}
+      else if(!q.sugUsed&&lim&&lev(nv,nt)<=lim){q.sugUsed=true;V.sug=tgt(q.w);render()}
       else{V.pick=v;V.sug=null;answer(false,q)}}
     else answer(norm(V.built.join(' '))===norm(q.s.t),q)}
 }
