@@ -32,7 +32,7 @@ const assert=require('assert');
       assert(await p.$('.fb.ok'),'pinyin cevabı kabul edilmedi: '+q.p);await p.click('[data-act=next]')}
     else{
       for(const t of q.st.split(' ')){const i=q.tiles.findIndex((x,k)=>x===t&&!false);
-        const idx=await p.evaluate(t=>{const bs=[...document.querySelectorAll('[data-tile]')];const e=bs.find(b=>b.textContent===t);return e?e.dataset.tile:null},t);
+        const idx=await p.evaluate(t=>{const bs=[...document.querySelectorAll('[data-tile]')];const e=bs.find(b=>b.firstChild&&b.firstChild.textContent===t);return e?e.dataset.tile:null},t);
         await p.click(`[data-tile="${idx}"]`)}
       await p.click('[data-act=check]');assert(await p.$('.fb.ok'),'cümle kurma kabul edilmedi: '+q.st);await p.click('[data-act=next]')}
     await p.waitForTimeout(150);

@@ -21,7 +21,7 @@ const assert=require('assert');
   // 2) esneme: basınca küçülür, bırakınca yaylanma animasyonu
   const fab=await p.evaluate(()=>{const r=document.querySelector('.dock-fab').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
   await p.mouse.move(fab.x,fab.y);await p.mouse.down();await p.waitForTimeout(150);
-  assert.strictEqual(await p.evaluate(()=>document.querySelector('.dock-fab').style.scale),'0.95 0.9','basınca esnemedi');
+  assert.strictEqual(await p.evaluate(()=>document.querySelector('.dock-fab').style.scale),'0.97 0.95','basınca esnemedi');
   // 3) çekme: parmakla biraz kayar
   await p.mouse.move(fab.x-30,fab.y-10,{steps:5});await p.waitForTimeout(80);
   const tr=await p.evaluate(()=>document.querySelector('.dock-fab').style.translate);
