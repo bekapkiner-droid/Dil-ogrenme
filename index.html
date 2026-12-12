@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: tek sütun uygulama; üstte dil ve haftalık hedef, altında sekmeler (Yol, Bahçe, Hikaye, Defter). Ders ekranı tam odak. */
 :root{
@@ -363,6 +363,43 @@ main.enter .pn{animation:pnrise .4s cubic-bezier(.2,.9,.3,1) backwards}
 main.enter .pn:nth-child(3){animation-delay:.03s}main.enter .pn:nth-child(4){animation-delay:.06s}main.enter .pn:nth-child(5){animation-delay:.09s}main.enter .pn:nth-child(n+6){animation-delay:.12s}
 .gh{display:flex;align-items:center;gap:12px}.gh svg{width:64px;height:70px;flex:none}.gh h3{margin:0}
 .gh.big{margin:18px 0 8px}.gh.big svg{width:76px;height:83px}
+
+/* ===== Sakin tema: düz yüzeyler, kâğıt tonu, cam/parıltı yok ===== */
+:root{--bg:#f5f0e6;--surface:#fffdf8;--ink:#1f2622;--muted:#6c7068;--line:#e4dccb;--leaf:#2f6f52;--leaf-d:#255a42;--leaf-soft:#e2ece4;--sun:#c98a1b;--sun-soft:#f6e9c8;--bad:#b9482f;--bad-soft:#f6e0d9;--soil:#8a6a4f;
+  --display:'Fraunces',Georgia,'Times New Roman',serif;
+  --glass:var(--surface);--glass-hi:#f0e9da;--glass-line:var(--line);--glass-sh:rgba(60,45,15,.07);--onleaf:#fffdf8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141613;--surface:#1d201b;--ink:#ece8de;--muted:#a09c90;--line:#2e322b;--leaf:#8cc0a2;--leaf-d:#a9d3bc;--leaf-soft:#25312a;--sun:#e0aa45;--sun-soft:#3a3120;--bad:#e5836c;--bad-soft:#3d2620;--glass-hi:#272b25;--glass-sh:rgba(0,0,0,.3);--onleaf:#10201a}}
+:root[data-theme="dark"]{--bg:#141613;--surface:#1d201b;--ink:#ece8de;--muted:#a09c90;--line:#2e322b;--leaf:#8cc0a2;--leaf-d:#a9d3bc;--leaf-soft:#25312a;--sun:#e0aa45;--sun-soft:#3a3120;--bad:#e5836c;--bad-soft:#3d2620;--glass-hi:#272b25;--glass-sh:rgba(0,0,0,.3);--onleaf:#10201a}
+body{background:var(--bg)}
+.blobs{display:none}
+.card,.week,.tabs,.plant,.bubble,.hint,.fb,.opt,.tile,.tray,select,input[type=text],.next,.lmenu,.lbtn,.pn .disc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--glass-sh)!important}
+.card::before,.week::before,.plant::before,.opt::before,.bubble::before,.fb::before{display:none!important}
+.card,.week,.next,.plant,.bubble{border-radius:18px}
+.opt,.tile{border-radius:14px}
+.btn{background:var(--leaf);border:0;box-shadow:none!important;border-radius:14px;font-weight:700;letter-spacing:.01em}
+.btn:hover:not([disabled]){transform:none;filter:brightness(1.06)}
+.btn.alt{background:var(--sun);color:#fffdf8}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.tabs button[aria-selected=true]{box-shadow:none}
+.opt:hover:not([disabled]),.tile:hover:not([disabled]){transform:none;border-color:var(--leaf)}
+.bar,.mini{background:var(--leaf-soft);border:0;box-shadow:none}
+.bar i,.mini i{background:var(--leaf)}
+.days span{background:transparent;border:1.5px solid var(--line)}.days span.on{background:var(--leaf);border-color:var(--leaf)}
+.chip{background:var(--glass-hi);border:0}
+.say{background:var(--glass-hi);border:0}.say:hover{transform:none}
+.ltr{background:var(--glass-hi);border:0}
+.dock-pill{background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 20px var(--glass-sh)}
+.dock-pill .lens,.dock-pill .lens.moving{background:var(--leaf-soft)!important}
+.lens,.lens.moving{border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.seg .lens,.seg .lens:not(.moving),.seg .lens.moving{background:var(--leaf)!important}
+.pn .disc{background:conic-gradient(var(--leaf) calc(var(--p)*1%),var(--line) 0)!important;box-shadow:none!important}
+.pn .disc::before{display:block!important;background:var(--surface)!important;box-shadow:none}
+.dock-fab{background:var(--leaf)!important;border:0!important;box-shadow:0 6px 16px var(--glass-sh)!important}
+.fb{border-radius:20px}
+.ring b,.pn .pl b,.lbtn b{font-weight:600}
+h1{letter-spacing:-.01em;font-weight:600}
+h2,h3,.prompt,.big{font-weight:600}
+.wipe{display:none}
 </style>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap" id="app"></div>
