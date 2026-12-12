@@ -400,6 +400,17 @@ body{background:var(--bg)}
 h1{letter-spacing:-.01em;font-weight:600}
 h2,h3,.prompt,.big{font-weight:600}
 .wipe{display:none}
+.wl-plant,.wl-f,.lmenu,#toast,.lbtn,.dock-fab,.ring,.say.big{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--glass-sh)!important}
+.dock-fab{box-shadow:none!important}
+#toast{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:14px}
+#toast .tx{color:var(--bg)!important;opacity:.7}
+#toast button{background:var(--bg);color:var(--ink)}
+.wl-f{border-radius:16px}
+.wl-i{background:var(--leaf-soft)!important}
+.lmenu{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px var(--glass-sh)!important;border-radius:16px}
+.lo:hover{background:var(--glass-hi)!important}
+.sw{border:0;background:var(--line)}.sw i{background:#fff;opacity:1}
+.sw.on{background:var(--leaf)}.sw.on i{background:var(--onleaf)}
 </style>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap" id="app"></div>
