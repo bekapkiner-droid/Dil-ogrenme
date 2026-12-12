@@ -290,6 +290,7 @@ button,.dk,.dock-fab,.opt,.tile{-webkit-tap-highlight-color:transparent;-webkit-
 body.inlesson{padding-block:20px calc(12px + env(safe-area-inset-bottom,0px))}
 .lesson{min-height:calc(100dvh - 32px - env(safe-area-inset-bottom,0px))}
 .lesson>.q{flex:1}
+.act .skip{margin-top:8px;width:100%}
 .act{position:sticky;bottom:0;z-index:3;margin-top:auto;padding:16px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 55%,transparent) 50%)}
 .act .btn{display:block;width:100%;padding:15px 18px;font-size:1.05rem}
 .lesson>.fb{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin-top:auto;z-index:3}
@@ -1137,7 +1138,7 @@ function renderLesson(){
     const title=q.k==='listen'?'Duyduğun kelimeyi seç':(toT?'Doğru karşılığı seç':'Bu ne demek?');
     body=`<div class="prompt">${title}</div>${q.k==='listen'?`<div class="row"><button class="say big" data-say="${esc(q.w.t)}" aria-label="Dinle">♪</button><span class="muted">Dokun, tekrar dinle</span></div>`:`<div class="row"><span class="big">${q.k==='tr2t'?tl(show):esc(show)}</span>${q.k==='tr2t'?say(q.w.t):''}</div>`}<div class="opts">${q.o.map((o,oi)=>`<button class="opt ${fb?(o===(q.k==='tr2t'?q.w.tr:q.w.t)?'ok':(fb.pick===o?'no':'')):''}" data-pick="${esc(o)}" ${fb?'disabled':''}><span class="ltr">${'ABCD'[oi]}</span><span>${q.k==='tr2t'?esc(o):tl(o)}</span></button>`).join('')}</div>`;
     if(q.k==='listen'&&!fb)setTimeout(()=>speak(q.w.t),200);
-  }else if(q.k==='type'){act='<button class="btn" data-act="check">Kontrol et</button>';body=`<div class="prompt">Şunu yaz</div><div class="big">${esc(q.w.tr)}</div><div class="row"><input type="text" id="ty" autocomplete="off" autocapitalize="off" placeholder="${L[S.lang].ad} karşılığı" value="${esc(V.typed||'')}" ${fb?'disabled':''}></div>${V.sug&&!fb?`<div class="hint" role="status">Şunu mu demek istedin: <b>${esc(V.sug)}</b>?<div class="row" style="margin-top:8px"><button class="btn" data-act="sugyes">Evet, bu</button><button class="btn ghost" data-act="sugno">Düzelteyim</button></div></div>`:''}`}
+  }else if(q.k==='type'){act='<button class="btn" data-act="check">Kontrol et</button><button class="btn ghost skip" data-act="skip">Yazmayı atla</button>';body=`<div class="prompt">Şunu yaz</div><div class="big">${esc(q.w.tr)}</div><div class="row"><input type="text" id="ty" autocomplete="off" autocapitalize="off" placeholder="${L[S.lang].ad} karşılığı" value="${esc(V.typed||'')}" ${fb?'disabled':''}></div>${V.sug&&!fb?`<div class="hint" role="status">Şunu mu demek istedin: <b>${esc(V.sug)}</b>?<div class="row" style="margin-top:8px"><button class="btn" data-act="sugyes">Evet, bu</button><button class="btn ghost" data-act="sugno">Düzelteyim</button></div></div>`:''}`}
   else{act=`<button class="btn" data-act="check" ${V.built.length?'':'disabled'}>Kontrol et</button>`;body=`${q.k==='lbuild'?`<div class="prompt">Duyduğunu kur</div><div class="row"><button class="say big" data-say="${esc(q.s.t)}" aria-label="Dinle">♪</button><span class="muted">Dinle ve kelimeleri sırala</span></div>`:`<div class="prompt">Cümleyi kur</div><div class="big" style="font-size:1.5rem">${esc(q.s.tr)}</div>`}<div class="tray">${V.built.map((t,i)=>`<button class="tile" data-un="${i}" ${fb?'disabled':''}>${esc(t)}</button>`).join('')}</div><div class="tiles">${q.tiles.map((t,i)=>(V.usedIdx||[]).includes(i)?'':`<button class="tile" data-tile="${i}" ${fb?'disabled':''}>${esc(t)}</button>`).join('')}</div>`}
   if(q.k==='lbuild'&&!fb&&fresh)setTimeout(()=>speak(q.s.t),250);
   const ans=q.w?(q.k==='tr2t'?q.w.tr:q.k==='type'&&S.lang==='zh'?q.w.t+' ('+q.w.p+')':q.w.t):q.s&&dz(q.s.t);
@@ -1210,7 +1211,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset,nav=d.tab||d.ch!=null||(d.act&&d.act!=='check'&&d.act!=='mute'&&!/^sug/.test(d.act)&&!/^(g(in|out|sync)|streakn|notify|watchad|pcheck|introok|vp|lang|langmenu|goal)$/.test(d.act));
   if(nav&&!reduce){
     V.busy=true;b.classList.add('press');
-    const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext')?null:$('#app');
+    const tgt=d.tab?$('main'):(d.act==='next'||d.act==='snext'||d.act==='skip')?null:$('#app');
     const ex=tgt&&tgt.animate?tgt.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${d.tab?-24:-40}px)`}],{duration:110,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}):null;
     setTimeout(()=>{V.busy=false;if(ex)ex.cancel();handle(b)},ex?110:90);
   }else handle(b);
@@ -1266,6 +1267,7 @@ function handle(b){
   else if(a==='sdone'){const k=dkey();S.min[k]=(S.min[k]||0)+2;{const sk=S.lang+':'+V.si;if(S.story[sk]==null||V.sc>S.story[sk])S.story[sk]=V.sc}save();V.res={mins:2,story:V.sc};V.view='done';render()}
   else if(a==='home'||a==='quit'){liveEnd();V.view='home';render();streakNotif()}
   else if(a==='next')next();
+  else if(a==='skip'&&q&&q.k==='type'){if(V.stat)V.stat.skip=(V.stat.skip||0)+1;next()}
   else if(a==='check'&&q){
     if(q.k==='type'){const v=$('#ty').value;if(!v.trim())return;V.typed=v;
       const zs=x=>S.lang==='zh'?x.replace(/\s/g,''):x,nv=zs(norm(v)),nt=zs(norm(tgt(q.w))),len=nt.length,lim=len>=7?2:len>=4?1:0;
