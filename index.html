@@ -818,10 +818,10 @@ function mergeState(a,b){
   return r}
 const SYNC={ts:0,err:'',n:0};
 function syncErr(e){
-  const m=String((e&&e.message)||e);
+  const m=String((e&&e.message)||e);SYNC.raw=m.slice(0,160);
   if(/permission|denied|insufficient/i.test(m))return 'Firestore izin vermedi. Firebase konsolunda Firestore veritabanının oluşturulduğundan ve kuralların yayınlandığından emin ol.';
   if(/not.?found|database.*exist|NOT_FOUND/i.test(m))return 'Firestore veritabanı bulunamadı. Firebase konsolunda Firestore Database oluşturulmalı.';
-  if(/unavailable|network|offline|timeout/i.test(m))return 'İnternete ulaşılamadı. Bağlantı gelince tekrar denenecek.';
+  if(/unavailable|network|offline|timeout/i.test(m))return 'Firestore\'a ulaşılamadı (internet yoksa bağlantı gelince denenir; internet varsa Firestore veritabanı henüz oluşturulmamış olabilir). Ayrıntı: '+m.slice(0,120);
   return m.slice(0,140)}
 async function cloudPush(){
   const fs=NP('FirebaseFirestore');if(!fs||!USER)return;
