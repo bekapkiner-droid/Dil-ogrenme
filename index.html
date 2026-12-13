@@ -843,7 +843,7 @@ async function cloudInit(){
   try{const r=await au.getCurrentUser();if(r&&r.user){USER=r.user;await cloudPull();render()}}catch(e){}}
 async function googleIn(){
   const au=NP('FirebaseAuthentication');if(!au)return 'Giriş yalnızca mobil uygulamada çalışır.';
-  try{let r;try{r=await au.signInWithGoogle()}catch(e1){if(/cancel/i.test(String((e1&&e1.message)||e1)))throw e1;r=await au.signInWithGoogle({useCredentialManager:false})}USER=r.user;try{await cloudPull()}catch(e2){return 'Giriş yapıldı ama eşitlenemedi: '+SYNC.err}scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi ('+SYNC.n+' kelime).'}
+  try{let r;const lim=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('zaman aşımı: hesap seçici yanıt vermedi')),ms))]);try{r=await lim(au.signInWithGoogle({useCredentialManager:false}),90000)}catch(e1){if(/cancel/i.test(String((e1&&e1.message)||e1)))throw e1;r=await lim(au.signInWithGoogle(),90000)}USER=r.user;try{await cloudPull()}catch(e2){return 'Giriş yapıldı ama eşitlenemedi: '+SYNC.err}scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi ('+SYNC.n+' kelime).'}
   catch(e){const m=String((e&&e.message)||e);return /cancel/i.test(m)?'Giriş iptal edildi.':'Giriş yapılamadı: '+m.slice(0,140)}}
 async function googleOut(){const au=NP('FirebaseAuthentication');try{await au.signOut()}catch(e){}USER=null;return 'Çıkış yapıldı. İlerleme bu telefonda kalır.'}
 
