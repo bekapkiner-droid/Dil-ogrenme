@@ -843,7 +843,7 @@ async function cloudInit(){
   try{const r=await au.getCurrentUser();if(r&&r.user){USER=r.user;await cloudPull();render()}}catch(e){}}
 async function googleIn(){
   const au=NP('FirebaseAuthentication');if(!au)return 'Giriş yalnızca mobil uygulamada çalışır.';
-  try{let r;try{r=await au.signInWithGoogle()}catch(e1){if(/no credential/i.test(String((e1&&e1.message)||e1)))r=await au.signInWithGoogle({useCredentialManager:false});else throw e1}USER=r.user;try{await cloudPull()}catch(e2){return 'Giriş yapıldı ama eşitlenemedi: '+SYNC.err}scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi ('+SYNC.n+' kelime).'}
+  try{let r;try{r=await au.signInWithGoogle()}catch(e1){if(/cancel/i.test(String((e1&&e1.message)||e1)))throw e1;r=await au.signInWithGoogle({useCredentialManager:false})}USER=r.user;try{await cloudPull()}catch(e2){return 'Giriş yapıldı ama eşitlenemedi: '+SYNC.err}scheduleReminders();return 'Giriş yapıldı. İlerleme bulutla eşitlendi ('+SYNC.n+' kelime).'}
   catch(e){const m=String((e&&e.message)||e);return /cancel/i.test(m)?'Giriş iptal edildi.':'Giriş yapılamadı: '+m.slice(0,140)}}
 async function googleOut(){const au=NP('FirebaseAuthentication');try{await au.signOut()}catch(e){}USER=null;return 'Çıkış yapıldı. İlerleme bu telefonda kalır.'}
 
@@ -1346,6 +1346,7 @@ function handle(b){
     try{navigator.clipboard.writeText(code).then(ok,no)}catch(e){no()}return}
   if(a==='bkload'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(!o||typeof o!=='object'||!o.words)throw 0;S=Object.assign({lang:'en',goal:60,words:{},custom:{},min:{},story:{}},o);save();render();msg('İlerleme geri yüklendi.')}catch(e){msg('Kod geçersiz.')}return}
   if(a==='gin'||a==='gout'||a==='gsync'){
+    if(a==='gin'||a==='gsync'){const e0=$('#gmsg');if(e0)e0.textContent=a==='gin'?'Google açılıyor…':'Eşitleniyor…'}
     const f=a==='gin'?googleIn:a==='gout'?googleOut:async()=>{try{await cloudPull();return 'Eşitlendi. Bulutta '+SYNC.n+' kelimelik ilerleme var.'}catch(e){return 'Eşitlenemedi: '+SYNC.err}};
     f().then(t=>{render();const e=$('#gmsg');if(e)e.textContent=t});return}
   if(a==='streakn'){
